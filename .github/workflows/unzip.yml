@@ -1,0 +1,50 @@
+name: Auto Unzip BeeMusic.zip
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip BeeMusic.zip
+        run: |
+          if [ ! -f "BeeMusic.zip" ]; then
+            echo "BeeMusic.zip not found!"
+            exit 1
+          fi
+
+          mkdir -p _extracted
+          unzip -o BeeMusic.zip -d _extracted
+
+          # যদি ভেতরে একটিমাত্র ফোল্ডার থাকে, তবে তার ভেতরের সবকিছু রুটে আনবে
+          TOP_COUNT=$(ls -A _extracted | wc -l)
+          FIRST_ITEM=$(ls -A _extracted | head -n 1)
+          if [ "$TOP_COUNT" -eq 1 ] && [ -d "_extracted/$FIRST_ITEM" ]; then
+            SRC="_extracted/$FIRST_ITEM"
+          else
+            SRC="_extracted"
+          fi
+
+          # GITHUB_TOKEN দিয়ে workflow ফাইল পুশ করা ব্লক হয়, তাই .github/workflows বাদ দিয়ে বাকি সব কপি করা হচ্ছে
+          if [ -d "$SRC/.github/workflows" ]; then
+            rm -rf "$SRC/.github/workflows"
+          fi
+
+          cp -rf "$SRC"/. .
+          rm -rf _extracted BeeMusic.zip
+
+      - name: Commit and push extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract BeeMusic.zip" || echo "No changes to commit"
+          git push
