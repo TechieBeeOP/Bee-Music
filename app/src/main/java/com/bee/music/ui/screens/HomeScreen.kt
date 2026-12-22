@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +49,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -76,19 +79,26 @@ fun HomeScreen(
     var selectedChip by remember { mutableStateOf("All") }
     val chips = listOf("All", "Folders", "Albums", "Artists")
 
-    val cardShape = when (theme) {
-        BeeThemeType.NEON_LIME -> RoundedCornerShape(8.dp)
-        BeeThemeType.MINIMAL_WHITE -> RoundedCornerShape(16.dp)
+    val cardShape: Shape = when (theme) {
+        BeeThemeType.NEON_LIME -> RoundedCornerShape(6.dp)
+        BeeThemeType.MINIMAL_WHITE -> RoundedCornerShape(12.dp)
         BeeThemeType.WARM_TERRACOTTA -> RoundedCornerShape(24.dp)
-        BeeThemeType.TEAL_YELLOW -> RoundedCornerShape(18.dp)
+        BeeThemeType.TEAL_YELLOW -> RoundedCornerShape(16.dp)
         BeeThemeType.NAVY_CORAL -> RoundedCornerShape(22.dp)
-        BeeThemeType.DYNAMIC -> RoundedCornerShape(16.dp)
+        BeeThemeType.DYNAMIC -> RoundedCornerShape(18.dp)
     }
 
-    val badgeShape = when (theme) {
-        BeeThemeType.NEON_LIME -> RoundedCornerShape(6.dp)
-        BeeThemeType.NAVY_CORAL -> CircleShape
+    val badgeShape: Shape = when (theme) {
+        BeeThemeType.NEON_LIME -> RoundedCornerShape(4.dp)
+        BeeThemeType.NAVY_CORAL, BeeThemeType.MINIMAL_WHITE -> CircleShape
+        BeeThemeType.WARM_TERRACOTTA -> RoundedCornerShape(14.dp)
         else -> RoundedCornerShape(10.dp)
+    }
+
+    val chipShape: Shape = when (theme) {
+        BeeThemeType.NEON_LIME -> RoundedCornerShape(4.dp)
+        BeeThemeType.MINIMAL_WHITE -> RoundedCornerShape(8.dp)
+        else -> RoundedCornerShape(20.dp)
     }
 
     val isSearching = searchQuery.isNotBlank()
@@ -97,12 +107,21 @@ fun HomeScreen(
         else songs.filter {
             it.title.contains(searchQuery, ignoreCase = true) ||
                 it.artist.contains(searchQuery, ignoreCase = true) ||
+                it.album.contains(searchQuery, ignoreCase = true) ||
                 it.folderName.contains(searchQuery, ignoreCase = true)
         }
     }
     val filteredFolders = remember(folders, searchQuery) {
         if (!isSearching) emptyList()
         else folders.filter { it.name.contains(searchQuery, ignoreCase = true) }
+    }
+
+    val visibleFolders = remember(folders, selectedChip) {
+        when (selectedChip) {
+            "Folders" -> folders
+            "Albums", "Artists" -> emptyList()
+            else -> folders.take(4)
+        }
     }
 
     LazyColumn(
@@ -112,6 +131,7 @@ fun HomeScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Round/Pill Search Bar + Equalizer + Settings
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -120,8 +140,17 @@ fun HomeScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchChange,
-                    modifier = Modifier.weight(1f),
-                    placeholder = { Text("Search music, folders...") },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp),
+                    placeholder = {
+                        Text(
+                            text = "Search music...",
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     trailingIcon = {
                         if (isSearching) {
@@ -131,24 +160,42 @@ fun HomeScreen(
                         }
                     },
                     singleLine = true,
-                    shape = cardShape,
+                    shape = CircleShape,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                        unfocusedBorderColor = MaterialTheme.colorScheme.surfaceVariant
+                        focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                        unfocusedBorderColor = Color.Transparent
                     )
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Box(modifier = Modifier.liquidGlass(shape = CircleShape, baseColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                Box(
+                    modifier = Modifier.liquidGlass(
+                        shape = CircleShape,
+                        baseColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
                     IconButton(onClick = onOpenEqualizer) {
-                        Icon(Icons.Rounded.GraphicEq, contentDescription = "Dolby Atmos", tint = MaterialTheme.colorScheme.primary)
+                        Icon(
+                            imageVector = Icons.Rounded.GraphicEq,
+                            contentDescription = "Dolby Atmos",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.width(6.dp))
-                Box(modifier = Modifier.liquidGlass(shape = CircleShape, baseColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                Box(
+                    modifier = Modifier.liquidGlass(
+                        shape = CircleShape,
+                        baseColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
                     IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Rounded.Settings, contentDescription = "Settings", tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = "Settings",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
             }
@@ -173,66 +220,51 @@ fun HomeScreen(
                     }
                 }
             } else {
-                items(filteredFolders) { folder ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .liquidGlass(shape = cardShape)
-                            .clickable { onOpenFolder(folder) }
-                    ) {
-                        Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(folder.name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold))
-                                Text("${folder.songCount} songs", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = null)
-                        }
-                    }
+                items(filteredFolders, key = { "folder_${it.path}" }) { folder ->
+                    ThemeFolderRow(
+                        folder = folder,
+                        theme = theme,
+                        cardShape = cardShape,
+                        onClick = { onOpenFolder(folder) }
+                    )
                 }
-                items(filteredSongs) { song ->
-                    SongListItemCard(song = song, shape = cardShape, artShape = badgeShape, onClick = { onPlaySong(song) })
+                items(filteredSongs, key = { "song_${it.id}" }) { song ->
+                    SongListItemCard(
+                        song = song,
+                        shape = cardShape,
+                        artShape = badgeShape,
+                        onClick = { onPlaySong(song) }
+                    )
                 }
             }
         } else {
-            item {
-                Surface(
-                    shape = cardShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(if (theme == BeeThemeType.NEON_LIME) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, cardShape) else Modifier)
-                        .clickable { onShuffleAll() }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Bee Music • ${theme.title}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text("${songs.size} songs across ${folders.size} folders", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
-                        }
-                        Surface(shape = if (theme == BeeThemeType.NEON_LIME) RoundedCornerShape(8.dp) else CircleShape, color = MaterialTheme.colorScheme.primary) {
-                            Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Shuffle, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Shuffle", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelLarge)
-                            }
-                        }
-                    }
-                }
-            }
-
+            // Category Chips (Theme-distinct shapes)
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(chips) { chip ->
+                        val selected = selectedChip == chip
                         FilterChip(
-                            selected = selectedChip == chip,
+                            selected = selected,
                             onClick = { selectedChip = chip },
-                            label = { Text(chip) },
-                            shape = if (theme == BeeThemeType.NEON_LIME) RoundedCornerShape(6.dp) else RoundedCornerShape(20.dp),
+                            label = {
+                                Text(
+                                    text = chip,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                )
+                            },
+                            shape = chipShape,
+                            border = if (theme == BeeThemeType.NEON_LIME && selected) {
+                                FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = true,
+                                    borderColor = MaterialTheme.colorScheme.primary,
+                                    selectedBorderColor = MaterialTheme.colorScheme.primary,
+                                    borderWidth = 1.5.dp,
+                                    selectedBorderWidth = 1.5.dp
+                                )
+                            } else {
+                                FilterChipDefaults.filterChipBorder(enabled = true, selected = selected)
+                            },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -244,28 +276,53 @@ fun HomeScreen(
                 }
             }
 
+            // Action Row: Shuffle All, Most Played, History
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     item {
                         Surface(
-                            shape = RoundedCornerShape(24.dp),
+                            shape = if (theme == BeeThemeType.NEON_LIME) RoundedCornerShape(6.dp) else RoundedCornerShape(24.dp),
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.clickable { onShuffleAll() }
+                            modifier = Modifier
+                                .then(
+                                    if (theme == BeeThemeType.NEON_LIME) {
+                                        Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+                                    } else Modifier
+                                )
+                                .clickable { onShuffleAll() }
                         ) {
-                            Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Shuffle, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(18.dp))
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Shuffle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(18.dp)
+                                )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Shuffle All", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
+                                Text(
+                                    "Shuffle All",
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    style = MaterialTheme.typography.labelLarge
+                                )
                             }
                         }
                     }
                     item {
                         Box(
                             modifier = Modifier
-                                .liquidGlass(shape = RoundedCornerShape(24.dp), baseColor = MaterialTheme.colorScheme.surfaceVariant)
+                                .liquidGlass(
+                                    shape = if (theme == BeeThemeType.NEON_LIME) RoundedCornerShape(6.dp) else RoundedCornerShape(24.dp),
+                                    baseColor = MaterialTheme.colorScheme.surfaceVariant
+                                )
                                 .clickable { onOpenMostPlayed() }
                         ) {
-                            Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Icon(Icons.Rounded.TrendingUp, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text("Most Played", style = MaterialTheme.typography.labelLarge)
@@ -275,10 +332,16 @@ fun HomeScreen(
                     item {
                         Box(
                             modifier = Modifier
-                                .liquidGlass(shape = RoundedCornerShape(24.dp), baseColor = MaterialTheme.colorScheme.surfaceVariant)
+                                .liquidGlass(
+                                    shape = if (theme == BeeThemeType.NEON_LIME) RoundedCornerShape(6.dp) else RoundedCornerShape(24.dp),
+                                    baseColor = MaterialTheme.colorScheme.surfaceVariant
+                                )
                                 .clickable { onOpenHistory() }
                         ) {
-                            Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text("History", style = MaterialTheme.typography.labelLarge)
@@ -288,69 +351,210 @@ fun HomeScreen(
                 }
             }
 
-            item {
-                Text("Quick Picks", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onBackground)
-                Spacer(modifier = Modifier.height(10.dp))
-                if (songs.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxWidth().liquidGlass(shape = cardShape)) {
-                        Text("No songs found yet. Grant audio permission or tap Settings > Scan media.", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Quick Picks (Layout adapts per theme)
+            if (selectedChip == "All" || selectedChip == "Albums" || selectedChip == "Artists") {
+                item {
+                    val sectionTitle = when (selectedChip) {
+                        "Albums" -> "Albums"
+                        "Artists" -> "Artists"
+                        else -> "Quick Picks"
                     }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        songs.take(4).chunked(2).forEach { pair ->
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                pair.forEach { song ->
+                    Text(
+                        text = sectionTitle,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    if (songs.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxWidth().liquidGlass(shape = cardShape)) {
+                            Text(
+                                text = "No songs found yet. Grant audio permission or tap Settings > Scan media.",
+                                modifier = Modifier.padding(16.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else if (theme == BeeThemeType.MINIMAL_WHITE) {
+                        // Editorial clean vertical stack with hairline dividers
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(cardShape)
+                                .background(MaterialTheme.colorScheme.surface)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, cardShape)
+                        ) {
+                            songs.take(4).forEachIndexed { idx, song ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onPlaySong(song) }
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     Box(
                                         modifier = Modifier
-                                            .weight(1f)
-                                            .liquidGlass(shape = cardShape)
-                                            .then(if (theme == BeeThemeType.MINIMAL_WHITE) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, cardShape) else Modifier)
-                                            .clickable { onPlaySong(song) }
+                                            .size(42.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primaryContainer),
+                                        contentAlignment = Alignment.Center
                                     ) {
-                                        Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Box(modifier = Modifier.size(44.dp).clip(badgeShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                                                if (song.albumArtUri != null) {
-                                                    AsyncImage(model = song.albumArtUri, contentDescription = song.title, modifier = Modifier.size(44.dp))
-                                                } else {
-                                                    Icon(Icons.Rounded.MusicNote, contentDescription = null)
-                                                }
-                                            }
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+                                        if (song.albumArtUri != null) {
+                                            AsyncImage(model = song.albumArtUri, contentDescription = song.title, modifier = Modifier.size(42.dp))
+                                        } else {
+                                            Icon(Icons.Rounded.MusicNote, contentDescription = null)
                                         }
                                     }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+                                        Text(song.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
                                 }
-                                if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+                                if (idx < 3) {
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                }
+                            }
+                        }
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            songs.take(4).chunked(2).forEach { pair ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    pair.forEach { song ->
+                                        val tileMod = when (theme) {
+                                            BeeThemeType.NEON_LIME -> Modifier
+                                                .weight(1f)
+                                                .liquidGlass(shape = cardShape, baseColor = MaterialTheme.colorScheme.primaryContainer, alpha = 0.45f)
+                                                .border(1.5.dp, MaterialTheme.colorScheme.primary, cardShape)
+                                            BeeThemeType.TEAL_YELLOW -> Modifier
+                                                .weight(1f)
+                                                .liquidGlass(shape = cardShape, baseColor = MaterialTheme.colorScheme.secondaryContainer, alpha = 0.42f)
+                                            BeeThemeType.WARM_TERRACOTTA -> Modifier
+                                                .weight(1f)
+                                                .liquidGlass(shape = cardShape, baseColor = MaterialTheme.colorScheme.surfaceContainer)
+                                            else -> Modifier
+                                                .weight(1f)
+                                                .liquidGlass(shape = cardShape)
+                                        }
+                                        Box(
+                                            modifier = tileMod.clickable { onPlaySong(song) }
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(8.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(44.dp)
+                                                        .clip(badgeShape)
+                                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    if (song.albumArtUri != null) {
+                                                        AsyncImage(model = song.albumArtUri, contentDescription = song.title, modifier = Modifier.size(44.dp))
+                                                    } else {
+                                                        Icon(Icons.Rounded.MusicNote, contentDescription = null)
+                                                    }
+                                                }
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Text(
+                                                    text = song.title,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+                                }
                             }
                         }
                     }
                 }
             }
 
-            if (folders.isNotEmpty()) {
+            // Folders Section
+            if (visibleFolders.isNotEmpty()) {
                 item {
-                    Text("Folders", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onBackground)
+                    Text(
+                        text = "Folders",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
                 }
-                items(folders.take(4)) { folder ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .liquidGlass(shape = cardShape)
-                            .then(if (theme == BeeThemeType.MINIMAL_WHITE) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, cardShape) else Modifier)
-                            .clickable { onOpenFolder(folder) }
-                    ) {
-                        Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(folder.name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold))
-                                Text("${folder.songCount} songs", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = null)
-                        }
-                    }
+                items(visibleFolders, key = { it.path }) { folder ->
+                    ThemeFolderRow(
+                        folder = folder,
+                        theme = theme,
+                        cardShape = cardShape,
+                        onClick = { onOpenFolder(folder) }
+                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ThemeFolderRow(
+    folder: FolderGroup,
+    theme: BeeThemeType,
+    cardShape: Shape,
+    onClick: () -> Unit
+) {
+    val rowMod = when (theme) {
+        BeeThemeType.NEON_LIME -> Modifier
+            .fillMaxWidth()
+            .liquidGlass(shape = cardShape)
+            .border(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), cardShape)
+            .clickable { onClick() }
+        BeeThemeType.MINIMAL_WHITE -> Modifier
+            .fillMaxWidth()
+            .liquidGlass(shape = cardShape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, cardShape)
+            .clickable { onClick() }
+        else -> Modifier
+            .fillMaxWidth()
+            .liquidGlass(shape = cardShape)
+            .clickable { onClick() }
+    }
+
+    Box(modifier = rowMod) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                shape = if (theme == BeeThemeType.NAVY_CORAL) CircleShape else RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.size(40.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.Rounded.Folder,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = folder.name,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+                )
+                Text(
+                    text = "${folder.songCount} songs",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null)
         }
     }
 }
