@@ -75,14 +75,14 @@ fun FullPlayerScreen(
     val artShape: Shape = when (theme) {
         BeeThemeType.NAVY_CORAL -> CircleShape
         BeeThemeType.WARM_TERRACOTTA -> RoundedCornerShape(topStart = 120.dp, topEnd = 120.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
-        BeeThemeType.NEON_LIME -> RoundedCornerShape(12.dp)
-        BeeThemeType.MINIMAL_WHITE -> RoundedCornerShape(20.dp)
+        BeeThemeType.NEON_LIME -> RoundedCornerShape(10.dp)
+        BeeThemeType.MINIMAL_WHITE -> RoundedCornerShape(18.dp)
         BeeThemeType.TEAL_YELLOW -> RoundedCornerShape(36.dp)
         BeeThemeType.DYNAMIC -> RoundedCornerShape(28.dp)
     }
 
     val playButtonShape: Shape = when (theme) {
-        BeeThemeType.NEON_LIME -> RoundedCornerShape(18.dp)
+        BeeThemeType.NEON_LIME -> RoundedCornerShape(14.dp)
         BeeThemeType.MINIMAL_WHITE -> CircleShape
         BeeThemeType.WARM_TERRACOTTA -> RoundedCornerShape(26.dp)
         BeeThemeType.TEAL_YELLOW -> RoundedCornerShape(22.dp)
@@ -103,6 +103,9 @@ fun FullPlayerScreen(
         BeeThemeType.NAVY_CORAL -> Brush.verticalGradient(
             listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f), MaterialTheme.colorScheme.background)
         )
+        BeeThemeType.NEON_LIME -> Brush.verticalGradient(
+            listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f), MaterialTheme.colorScheme.background)
+        )
         else -> Brush.verticalGradient(
             listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background)
         )
@@ -122,37 +125,62 @@ fun FullPlayerScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             IconButton(onClick = onCollapse) {
-                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Minimize", tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(30.dp))
-            }
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                Text(
-                    text = theme.title.uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                Icon(
+                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = "Minimize",
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.size(30.dp)
                 )
             }
+            Text(
+                text = "NOW PLAYING",
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             IconButton(onClick = onOpenEqualizer) {
-                Icon(Icons.Rounded.GraphicEq, contentDescription = "Dolby Atmos", tint = MaterialTheme.colorScheme.primary)
+                Icon(
+                    imageVector = Icons.Rounded.GraphicEq,
+                    contentDescription = "Dolby Atmos",
+                    tint = MaterialTheme.colorScheme.primary
+                )
             }
         }
 
         Box(
             modifier = Modifier
-                .fillMaxWidth(if (theme == BeeThemeType.NAVY_CORAL) 0.85f else 1f)
+                .fillMaxWidth(if (theme == BeeThemeType.NAVY_CORAL) 0.84f else 1f)
                 .aspectRatio(1f)
                 .then(
-                    if (theme == BeeThemeType.NEON_LIME) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, artShape)
-                    else if (theme == BeeThemeType.MINIMAL_WHITE) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, artShape)
-                    else Modifier
+                    when (theme) {
+                        BeeThemeType.NEON_LIME -> Modifier.border(3.dp, MaterialTheme.colorScheme.primary, artShape)
+                        BeeThemeType.MINIMAL_WHITE -> Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, artShape)
+                        BeeThemeType.NAVY_CORAL -> Modifier.border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), artShape)
+                        else -> Modifier
+                    }
                 )
-                .liquidGlass(shape = artShape, baseColor = MaterialTheme.colorScheme.surfaceVariant, alpha = 0.72f),
+                .liquidGlass(
+                    shape = artShape,
+                    baseColor = MaterialTheme.colorScheme.surfaceVariant,
+                    alpha = 0.72f
+                ),
             contentAlignment = Alignment.Center
         ) {
             if (song.albumArtUri != null) {
-                AsyncImage(model = song.albumArtUri, contentDescription = song.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(artShape))
+                AsyncImage(
+                    model = song.albumArtUri,
+                    contentDescription = song.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(artShape)
+                )
             } else {
-                Icon(Icons.Rounded.MusicNote, contentDescription = null, modifier = Modifier.size(96.dp), tint = MaterialTheme.colorScheme.primary)
+                Icon(
+                    imageVector = Icons.Rounded.MusicNote,
+                    contentDescription = null,
+                    modifier = Modifier.size(96.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
             }
         }
 
@@ -212,7 +240,10 @@ fun FullPlayerScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Text(formatTime(positionMs), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(formatTime(safeDuration), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -225,10 +256,19 @@ fun FullPlayerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = onToggleShuffle) {
-                        Icon(Icons.Rounded.Shuffle, contentDescription = "Shuffle", tint = if (isShuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(
+                            imageVector = Icons.Rounded.Shuffle,
+                            contentDescription = "Shuffle",
+                            tint = if (isShuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                     IconButton(onClick = onPrevious, modifier = Modifier.size(52.dp)) {
-                        Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(34.dp))
+                        Icon(
+                            imageVector = Icons.Rounded.SkipPrevious,
+                            contentDescription = "Previous",
+                            tint = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.size(34.dp)
+                        )
                     }
                     Surface(
                         shape = playButtonShape,
@@ -237,14 +277,28 @@ fun FullPlayerScreen(
                         onClick = onPlayPause
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = "Play/Pause", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(38.dp))
+                            Icon(
+                                imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                contentDescription = "Play/Pause",
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(38.dp)
+                            )
                         }
                     }
                     IconButton(onClick = onNext, modifier = Modifier.size(52.dp)) {
-                        Icon(Icons.Rounded.SkipNext, contentDescription = "Next", tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(34.dp))
+                        Icon(
+                            imageVector = Icons.Rounded.SkipNext,
+                            contentDescription = "Next",
+                            tint = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.size(34.dp)
+                        )
                     }
                     IconButton(onClick = onToggleRepeat) {
-                        Icon(Icons.Rounded.Repeat, contentDescription = "Repeat", tint = if (isRepeat) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(
+                            imageVector = Icons.Rounded.Repeat,
+                            contentDescription = "Repeat",
+                            tint = if (isRepeat) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -254,9 +308,15 @@ fun FullPlayerScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .liquidGlass(shape = RoundedCornerShape(28.dp), baseColor = MaterialTheme.colorScheme.surface, alpha = 0.72f)
+                    .liquidGlass(
+                        shape = RoundedCornerShape(28.dp),
+                        baseColor = MaterialTheme.colorScheme.surface,
+                        alpha = 0.72f
+                    )
                     .padding(18.dp)
-            ) { controlsContent() }
+            ) {
+                controlsContent()
+            }
         } else {
             controlsContent()
         }
