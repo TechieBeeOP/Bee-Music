@@ -166,7 +166,7 @@ fun HomeScreen(
                 item {
                     Box(modifier = Modifier.fillMaxWidth().liquidGlass(shape = cardShape)) {
                         Text(
-                            text = "No results found for "$searchQuery"",
+                            text = "No results found for \"$searchQuery\"",
                             modifier = Modifier.padding(16.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
