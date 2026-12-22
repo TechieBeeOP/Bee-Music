@@ -1,6 +1,7 @@
 package com.bee.music.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,18 +46,33 @@ fun MiniPlayerBar(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalBeeTheme.current
+
     val barShape = when (theme) {
-        BeeThemeType.NEON_LIME -> RoundedCornerShape(10.dp)
+        BeeThemeType.NEON_LIME -> RoundedCornerShape(8.dp)
         BeeThemeType.MINIMAL_WHITE -> RoundedCornerShape(28.dp)
         BeeThemeType.WARM_TERRACOTTA -> RoundedCornerShape(22.dp)
         BeeThemeType.TEAL_YELLOW -> RoundedCornerShape(16.dp)
         BeeThemeType.NAVY_CORAL -> RoundedCornerShape(30.dp)
-        BeeThemeType.DYNAMIC -> RoundedCornerShape(18.dp)
+        BeeThemeType.DYNAMIC -> RoundedCornerShape(20.dp)
     }
+
     val artShape = when (theme) {
         BeeThemeType.NAVY_CORAL, BeeThemeType.MINIMAL_WHITE -> CircleShape
-        BeeThemeType.NEON_LIME -> RoundedCornerShape(6.dp)
+        BeeThemeType.NEON_LIME -> RoundedCornerShape(4.dp)
+        BeeThemeType.WARM_TERRACOTTA -> RoundedCornerShape(14.dp)
         else -> RoundedCornerShape(12.dp)
+    }
+
+    val barBaseColor = when (theme) {
+        BeeThemeType.NEON_LIME -> MaterialTheme.colorScheme.primaryContainer
+        BeeThemeType.TEAL_YELLOW -> MaterialTheme.colorScheme.secondaryContainer
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+
+    val borderMod = when (theme) {
+        BeeThemeType.NEON_LIME -> Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, barShape)
+        BeeThemeType.MINIMAL_WHITE -> Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, barShape)
+        else -> Modifier
     }
 
     Box(
@@ -64,9 +81,10 @@ fun MiniPlayerBar(
             .padding(horizontal = 12.dp, vertical = 6.dp)
             .liquidGlass(
                 shape = barShape,
-                baseColor = MaterialTheme.colorScheme.surfaceVariant,
-                alpha = 0.65f
+                baseColor = barBaseColor,
+                alpha = 0.72f
             )
+            .then(borderMod)
             .clickable { onClick() }
     ) {
         Row(
@@ -86,6 +104,7 @@ fun MiniPlayerBar(
                     AsyncImage(
                         model = song.albumArtUri,
                         contentDescription = song.title,
+                        contentScale = ContentScale.Crop,
                         modifier = Modifier.size(44.dp)
                     )
                 } else {
@@ -123,7 +142,7 @@ fun MiniPlayerBar(
                 Icon(
                     imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     contentDescription = "Play/Pause",
-                    tint = MaterialTheme.colorScheme.onSurface
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
             IconButton(onClick = onNext) {
