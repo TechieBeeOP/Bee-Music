@@ -168,7 +168,12 @@ fun MiniPlayerBar(
     modifier = modifier
       .fillMaxWidth()
       .padding(horizontal = 12.dp, vertical = 4.dp)
-      .shadow(elevation = if (liquidGlass) 12.dp else 8.dp, shape = shape, ambientColor = Color.Black.copy(0.18f), spotColor = Color.Black.copy(0.18f))
+      .shadow(
+        elevation = if (liquidGlass) 12.dp else 8.dp,
+        shape = shape,
+        ambientColor = Color.Black.copy(0.18f),
+        spotColor = Color.Black.copy(0.18f)
+      )
       .clip(shape)
       .then(containerBgModifier)
       .border(if (liquidGlass) 1.2.dp else 1.dp, borderBrush, shape)
@@ -210,7 +215,9 @@ fun MiniPlayerBar(
             color = spec.accent,
             progress = progress,
             bars = 12,
-            modifier = Modifier.width(42.dp).padding(end = 6.dp)
+            modifier = Modifier
+              .width(42.dp)
+              .padding(end = 6.dp)
           )
         }
         if (!isDynamic) {
@@ -276,7 +283,6 @@ fun MiniPlayerBar(
           }
         }
       }
-      // Bottom progress bar tailored to each theme
       Canvas(
         modifier = Modifier
           .fillMaxWidth()
@@ -285,9 +291,21 @@ fun MiniPlayerBar(
       ) {
         val cy = size.height / 2f
         val trackInactive = if (isDynamic) Color.White.copy(alpha = 0.22f) else spec.ink.copy(alpha = 0.12f)
-        drawLine(trackInactive, Offset(0f, cy), Offset(size.width, cy), strokeWidth = 2.8.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(
+          trackInactive,
+          Offset(0f, cy),
+          Offset(size.width, cy),
+          strokeWidth = 2.8.dp.toPx(),
+          cap = StrokeCap.Round
+        )
         val endX = (size.width * progress).coerceIn(0f, size.width)
-        drawLine(progressActiveColor, Offset(0f, cy), Offset(endX, cy), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(
+          progressActiveColor,
+          Offset(0f, cy),
+          Offset(endX, cy),
+          strokeWidth = 3.dp.toPx(),
+          cap = StrokeCap.Round
+        )
         if (showThumbDot) {
           if (spec.id == AppThemeId.NEON_LIME) {
             drawCircle(Color.White, radius = 4.5.dp.toPx(), center = Offset(endX, cy))
