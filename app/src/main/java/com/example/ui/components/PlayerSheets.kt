@@ -56,6 +56,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +67,8 @@ import com.example.data.model.CustomPlaylist
 import com.example.data.model.Song
 import com.example.data.model.formatDuration
 import com.example.ui.theme.LocalBeeThemeSpec
+import com.example.ui.theme.LocalLiquidGlass
+import com.example.ui.theme.beeSurface
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,10 +82,11 @@ fun PlayingQueueSheet(
   onMoveItem: (Int, Int) -> Unit
 ) {
   val spec = LocalBeeThemeSpec.current
+  val liquidGlass = LocalLiquidGlass.current
   ModalBottomSheet(
     onDismissRequest = onDismiss,
     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    containerColor = spec.surface,
+    containerColor = if (liquidGlass) spec.surface.copy(alpha = 0.94f) else spec.surface,
     contentColor = spec.ink
   ) {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
@@ -105,15 +110,27 @@ fun PlayingQueueSheet(
           message = "Pick any song, folder, or playlist to start playing."
         )
       } else {
-        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(
+          modifier = Modifier.fillMaxWidth(),
+          verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
           itemsIndexed(queue, key = { idx, s -> "${s.id}_$idx" }) { idx, song ->
             val isCurrent = idx == currentIndex
             Row(
               modifier = Modifier
                 .fillMaxWidth()
-                .background(if (isCurrent) spec.secondary.copy(alpha = 0.55f) else spec.surface)
+                .padding(horizontal = 12.dp)
+                .beeSurface(
+                  spec = spec,
+                  liquidGlass = liquidGlass,
+                  shape = RoundedCornerShape(16.dp),
+                  solidColor = if (isCurrent) spec.secondary.copy(alpha = 0.75f) else spec.surface,
+                  glassTint = if (isCurrent) spec.primary.copy(alpha = 0.16f) else null,
+                  lightAlpha = 0.72f,
+                  darkAlpha = 0.16f
+                )
                 .clickable { onSelectIndex(idx) }
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
               verticalAlignment = Alignment.CenterVertically
             ) {
               AlbumArtwork(song.albumArtUri, modifier = Modifier.size(44.dp), shape = RoundedCornerShape(10.dp))
@@ -168,8 +185,13 @@ fun SleepTimerSheet(
   onDismiss: () -> Unit
 ) {
   val spec = LocalBeeThemeSpec.current
+  val liquidGlass = LocalLiquidGlass.current
   val presets = listOf(10, 15, 30, 45, 60, 90)
-  ModalBottomSheet(onDismissRequest = onDismiss, containerColor = spec.surface, contentColor = spec.ink) {
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    containerColor = if (liquidGlass) spec.surface.copy(alpha = 0.94f) else spec.surface,
+    contentColor = spec.ink
+  ) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.NightsStay, contentDescription = null, tint = spec.primary)
@@ -193,7 +215,17 @@ fun SleepTimerSheet(
                   onSelectMinutes(mins)
                   onDismiss()
                 },
-                modifier = Modifier.weight(1f).height(48.dp),
+                modifier = Modifier
+                  .weight(1f)
+                  .height(48.dp)
+                  .beeSurface(
+                    spec = spec,
+                    liquidGlass = liquidGlass,
+                    shape = RoundedCornerShape(14.dp),
+                    solidColor = spec.surface,
+                    lightAlpha = 0.72f,
+                    darkAlpha = 0.14f
+                  ),
                 shape = RoundedCornerShape(14.dp)
               ) {
                 Text("${mins} min", fontWeight = FontWeight.SemiBold, color = spec.ink)
@@ -241,9 +273,10 @@ fun CreatePlaylistDialog(
 ) {
   var name by remember { mutableStateOf("") }
   val spec = LocalBeeThemeSpec.current
+  val liquidGlass = LocalLiquidGlass.current
   AlertDialog(
     onDismissRequest = onDismiss,
-    containerColor = spec.surface,
+    containerColor = if (liquidGlass) spec.surface.copy(alpha = 0.96f) else spec.surface,
     titleContentColor = spec.ink,
     textContentColor = spec.ink,
     title = { Text("New playlist") },
@@ -284,7 +317,12 @@ fun AddToPlaylistSheet(
   onDismiss: () -> Unit
 ) {
   val spec = LocalBeeThemeSpec.current
-  ModalBottomSheet(onDismissRequest = onDismiss, containerColor = spec.surface, contentColor = spec.ink) {
+  val liquidGlass = LocalLiquidGlass.current
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    containerColor = if (liquidGlass) spec.surface.copy(alpha = 0.94f) else spec.surface,
+    contentColor = spec.ink
+  ) {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
       Text(
         text = "Add to playlist",
@@ -302,11 +340,13 @@ fun AddToPlaylistSheet(
       Row(
         modifier = Modifier
           .fillMaxWidth()
+          .padding(horizontal = 16.dp, vertical = 4.dp)
+          .beeSurface(spec = spec, liquidGlass = liquidGlass, shape = RoundedCornerShape(14.dp), solidColor = spec.surface, lightAlpha = 0.72f)
           .clickable {
             onDismiss()
             onCreateNew()
           }
-          .padding(horizontal = 20.dp, vertical = 14.dp),
+          .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
       ) {
         Box(
@@ -322,11 +362,13 @@ fun AddToPlaylistSheet(
         Row(
           modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .beeSurface(spec = spec, liquidGlass = liquidGlass, shape = RoundedCornerShape(14.dp), solidColor = spec.surface, lightAlpha = 0.68f)
             .clickable {
               onAddToPlaylist(pl.id)
               onDismiss()
             }
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
           verticalAlignment = Alignment.CenterVertically
         ) {
           Box(
@@ -359,13 +401,22 @@ fun SongOverflowSheet(
   onDismiss: () -> Unit
 ) {
   val spec = LocalBeeThemeSpec.current
+  val liquidGlass = LocalLiquidGlass.current
   val context = LocalContext.current
   var showInfo by remember { mutableStateOf(false) }
 
-  ModalBottomSheet(onDismissRequest = onDismiss, containerColor = spec.surface, contentColor = spec.ink) {
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    containerColor = if (liquidGlass) spec.surface.copy(alpha = 0.94f) else spec.surface,
+    contentColor = spec.ink
+  ) {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
       Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 16.dp, vertical = 6.dp)
+          .beeSurface(spec = spec, liquidGlass = liquidGlass, shape = RoundedCornerShape(16.dp), solidColor = spec.surface, lightAlpha = 0.74f)
+          .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
       ) {
         AlbumArtwork(song.albumArtUri, modifier = Modifier.size(48.dp), shape = RoundedCornerShape(12.dp))
@@ -375,7 +426,7 @@ fun SongOverflowSheet(
           Text("${song.artist} • ${song.album}", style = MaterialTheme.typography.bodySmall, color = spec.mutedInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
       }
-      Spacer(Modifier.height(8.dp))
+      Spacer(Modifier.height(6.dp))
       SheetActionRow(Icons.Rounded.PlaylistPlay, "Play next") { onPlayNext(); onDismiss() }
       SheetActionRow(Icons.Outlined.QueueMusic, "Add to queue") { onAddToQueue(); onDismiss() }
       SheetActionRow(
@@ -390,9 +441,8 @@ fun SongOverflowSheet(
         Column(
           modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(spec.surfaceAlt)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .beeSurface(spec = spec, liquidGlass = liquidGlass, shape = RoundedCornerShape(14.dp), solidColor = spec.surfaceAlt, lightAlpha = 0.72f)
             .padding(14.dp),
           verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -413,8 +463,13 @@ fun SongOverflowSheet(
 @Composable
 fun AudioOutputSheet(onDismiss: () -> Unit) {
   val spec = LocalBeeThemeSpec.current
+  val liquidGlass = LocalLiquidGlass.current
   val context = LocalContext.current
-  ModalBottomSheet(onDismissRequest = onDismiss, containerColor = spec.surface, contentColor = spec.ink) {
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    containerColor = if (liquidGlass) spec.surface.copy(alpha = 0.94f) else spec.surface,
+    contentColor = spec.ink
+  ) {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
       Text(
         "Audio output",
@@ -437,17 +492,27 @@ fun AudioOutputSheet(onDismiss: () -> Unit) {
 
 @Composable
 private fun SheetActionRow(
-  icon: androidx.compose.ui.graphics.vector.ImageVector,
+  icon: ImageVector,
   label: String,
   onClick: () -> Unit
 ) {
   val spec = LocalBeeThemeSpec.current
+  val liquidGlass = LocalLiquidGlass.current
   Row(
     modifier = Modifier
       .fillMaxWidth()
-      .height(52.dp)
+      .padding(horizontal = 16.dp, vertical = 3.dp)
+      .height(50.dp)
+      .beeSurface(
+        spec = spec,
+        liquidGlass = liquidGlass,
+        shape = RoundedCornerShape(14.dp),
+        solidColor = Color.Transparent,
+        lightAlpha = 0.62f,
+        darkAlpha = 0.12f
+      )
       .clickable { onClick() }
-      .padding(horizontal = 20.dp),
+      .padding(horizontal = 12.dp),
     verticalAlignment = Alignment.CenterVertically
   ) {
     Box(
