@@ -1,6 +1,0 @@
-{
-  "name": "Bee Music",
-  "description": "Offline Android music player featuring 6 structurally distinct themes, MediaStore library scanning, Media3 playback, synced lyrics, 5-band equalizer, and Liquid Glass styling.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
