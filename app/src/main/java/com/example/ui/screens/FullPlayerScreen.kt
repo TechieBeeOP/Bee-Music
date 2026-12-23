@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -39,11 +40,11 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material.icons.rounded.SleepScore
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -100,16 +101,22 @@ fun FullPlayerScreen(
   onOverflow: (Song) -> Unit
 ) {
   val spec = LocalBeeThemeSpec.current
+  val scheme = MaterialTheme.colorScheme
   val playback = state.playback
   val song = playback.currentSong
   val isGlass = state.settings.liquidGlassEnabled
   val accent = state.albumTint ?: spec.accent
+  val surfaceColor = scheme.surface
+  val onSurfaceColor = scheme.onSurface
+  val onSurfaceVariantColor = scheme.onSurfaceVariant
+  val outlineColor = scheme.outline
+  val backgroundColor = spec.background
 
   val bgBrush = Brush.verticalGradient(
     colors = listOf(
       accent.copy(alpha = if (isGlass) 0.28f else 0.14f),
-      Color(0xFFEAF7F6).takeIf { isGlass && spec.background.red > 0.5f } ?: spec.background,
-      spec.background
+      if (isGlass && backgroundColor.red > 0.5f) Color(0xFFEAF7F6) else backgroundColor,
+      backgroundColor
     )
   )
 
@@ -134,15 +141,11 @@ fun FullPlayerScreen(
         )
       }
   ) {
-    // পানির মতো সফট ব্যাকগ্রাউন্ড বাবল/রিফ্লেকশন
     if (isGlass) {
       Canvas(modifier = Modifier.fillMaxSize()) {
         drawCircle(
           brush = Brush.radialGradient(
-            colors = listOf(
-              accent.copy(alpha = 0.28f),
-              Color.Transparent
-            ),
+            colors = listOf(accent.copy(alpha = 0.28f), Color.Transparent),
             center = Offset(size.width * 0.18f, size.height * 0.24f),
             radius = size.width * 0.62f
           ),
@@ -151,10 +154,7 @@ fun FullPlayerScreen(
         )
         drawCircle(
           brush = Brush.radialGradient(
-            colors = listOf(
-              Color(0xFFFFD54F).copy(alpha = 0.24f),
-              Color.Transparent
-            ),
+            colors = listOf(Color(0xFFFFD54F).copy(alpha = 0.24f), Color.Transparent),
             center = Offset(size.width * 0.88f, size.height * 0.18f),
             radius = size.width * 0.48f
           ),
@@ -163,10 +163,7 @@ fun FullPlayerScreen(
         )
         drawCircle(
           brush = Brush.radialGradient(
-            colors = listOf(
-              Color.White.copy(alpha = 0.45f),
-              Color.Transparent
-            ),
+            colors = listOf(Color.White.copy(alpha = 0.45f), Color.Transparent),
             center = Offset(size.width * 0.50f, size.height * 0.72f),
             radius = size.width * 0.65f
           ),
@@ -184,7 +181,6 @@ fun FullPlayerScreen(
         .padding(horizontal = 20.dp, vertical = 10.dp),
       horizontalAlignment = Alignment.CenterHorizontally
     ) {
-      // Top Bar: Back + Output Pill + More
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -194,10 +190,10 @@ fun FullPlayerScreen(
           icon = Icons.Rounded.KeyboardArrowDown,
           contentDescription = "Back",
           isGlass = isGlass,
-          surface = spec.surface,
+          surface = surfaceColor,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = outlineColor,
+          tint = onSurfaceColor,
           onClick = onBack
         )
 
@@ -206,9 +202,9 @@ fun FullPlayerScreen(
             .waterGlassSurface(
               shape = RoundedCornerShape(22.dp),
               isGlass = isGlass,
-              surface = spec.surface,
+              surface = surfaceColor,
               accent = accent,
-              outline = spec.outline,
+              outline = outlineColor,
               elevation = 4.dp
             )
             .clickable(onClick = onOpenOutputPicker)
@@ -226,13 +222,13 @@ fun FullPlayerScreen(
             Icon(
               imageVector = Icons.Rounded.Speaker,
               contentDescription = null,
-              tint = spec.onSurface,
+              tint = onSurfaceColor,
               modifier = Modifier.size(14.dp)
             )
             Spacer(modifier = Modifier.width(5.dp))
             Text(
               text = playback.outputDeviceName.ifBlank { "Phone speaker" },
-              color = spec.onSurface,
+              color = onSurfaceColor,
               fontSize = 13.sp,
               fontWeight = FontWeight.Bold,
               maxLines = 1,
@@ -245,17 +241,16 @@ fun FullPlayerScreen(
           icon = Icons.Rounded.MoreHoriz,
           contentDescription = "More",
           isGlass = isGlass,
-          surface = spec.surface,
+          surface = surfaceColor,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = outlineColor,
+          tint = onSurfaceColor,
           onClick = { song?.let(onOverflow) }
         )
       }
 
       Spacer(modifier = Modifier.height(18.dp))
 
-      // Crystal Water Lens Circular Album Art
       Box(
         modifier = Modifier
           .fillMaxWidth(0.76f)
@@ -320,13 +315,12 @@ fun FullPlayerScreen(
         } else {
           Text(
             text = song?.title?.take(2)?.uppercase().orEmpty(),
-            color = spec.onSurface,
+            color = onSurfaceColor,
             fontSize = 36.sp,
             fontWeight = FontWeight.Black
           )
         }
 
-        // উপরের দিকে হালকা পানির কাঁচের শাইন/রিফ্লেকশন
         if (isGlass) {
           Box(
             modifier = Modifier
@@ -347,7 +341,6 @@ fun FullPlayerScreen(
 
       Spacer(modifier = Modifier.height(20.dp))
 
-      // Bold Title + Subtitle + Favorite
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -360,7 +353,7 @@ fun FullPlayerScreen(
         ) {
           Text(
             text = song?.title ?: "No track selected",
-            color = spec.onSurface,
+            color = onSurfaceColor,
             fontSize = 27.sp,
             lineHeight = 32.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -374,7 +367,7 @@ fun FullPlayerScreen(
               .filter { it.isNotBlank() }
               .joinToString(" • ")
               .ifBlank { "Bee Music" },
-            color = spec.onSurfaceVariant,
+            color = onSurfaceVariantColor,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
@@ -390,17 +383,16 @@ fun FullPlayerScreen(
           icon = if (isFav) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder,
           contentDescription = "Favorite",
           isGlass = isGlass,
-          surface = spec.surface,
+          surface = surfaceColor,
           accent = accent,
-          border = spec.outline,
-          tint = if (isFav) accent else spec.onSurface,
+          border = outlineColor,
+          tint = if (isFav) accent else onSurfaceColor,
           onClick = { song?.let { onToggleFavorite(it.id) } }
         )
       }
 
       Spacer(modifier = Modifier.height(14.dp))
 
-      // Seek Slider + Timestamps
       val duration = playback.durationMs.coerceAtLeast(1L)
       val position = playback.positionMs.coerceIn(0L, duration)
       Slider(
@@ -409,7 +401,7 @@ fun FullPlayerScreen(
         colors = SliderDefaults.colors(
           thumbColor = accent,
           activeTrackColor = accent,
-          inactiveTrackColor = spec.outline.copy(alpha = 0.35f)
+          inactiveTrackColor = outlineColor.copy(alpha = 0.35f)
         ),
         modifier = Modifier.fillMaxWidth()
       )
@@ -420,13 +412,13 @@ fun FullPlayerScreen(
       ) {
         Text(
           text = formatDuration(position),
-          color = spec.onSurface,
+          color = onSurfaceColor,
           fontSize = 13.sp,
           fontWeight = FontWeight.Bold
         )
         Text(
           text = formatDuration(duration),
-          color = spec.onSurface,
+          color = onSurfaceColor,
           fontSize = 13.sp,
           fontWeight = FontWeight.Bold
         )
@@ -434,7 +426,6 @@ fun FullPlayerScreen(
 
       Spacer(modifier = Modifier.height(12.dp))
 
-      // Transport Controls (Water-Glass Buttons)
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -443,7 +434,7 @@ fun FullPlayerScreen(
         Icon(
           imageVector = Icons.Rounded.Shuffle,
           contentDescription = "Shuffle",
-          tint = if (playback.shuffleEnabled) accent else spec.onSurface,
+          tint = if (playback.shuffleEnabled) accent else onSurfaceColor,
           modifier = Modifier
             .size(26.dp)
             .clip(CircleShape)
@@ -454,10 +445,10 @@ fun FullPlayerScreen(
           icon = Icons.Rounded.SkipPrevious,
           contentDescription = "Previous",
           isGlass = isGlass,
-          surface = spec.surface,
+          surface = surfaceColor,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = outlineColor,
+          tint = onSurfaceColor,
           size = 56,
           shape = RoundedCornerShape(18.dp),
           onClick = onPrevious
@@ -475,19 +466,13 @@ fun FullPlayerScreen(
             .clip(RoundedCornerShape(22.dp))
             .background(
               Brush.verticalGradient(
-                colors = listOf(
-                  accent.copy(alpha = 0.92f),
-                  accent
-                )
+                colors = listOf(accent.copy(alpha = 0.92f), accent)
               )
             )
             .border(
               width = 1.5.dp,
               brush = Brush.linearGradient(
-                colors = listOf(
-                  Color.White.copy(alpha = 0.85f),
-                  accent.copy(alpha = 0.35f)
-                )
+                colors = listOf(Color.White.copy(alpha = 0.85f), accent.copy(alpha = 0.35f))
               ),
               shape = RoundedCornerShape(22.dp)
             )
@@ -506,10 +491,10 @@ fun FullPlayerScreen(
           icon = Icons.Rounded.SkipNext,
           contentDescription = "Next",
           isGlass = isGlass,
-          surface = spec.surface,
+          surface = surfaceColor,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = outlineColor,
+          tint = onSurfaceColor,
           size = 56,
           shape = RoundedCornerShape(18.dp),
           onClick = onNext
@@ -522,7 +507,7 @@ fun FullPlayerScreen(
         Icon(
           imageVector = repeatIcon,
           contentDescription = "Repeat",
-          tint = if (playback.repeatMode != RepeatMode.OFF) accent else spec.onSurface,
+          tint = if (playback.repeatMode != RepeatMode.OFF) accent else onSurfaceColor,
           modifier = Modifier
             .size(26.dp)
             .clip(CircleShape)
@@ -532,7 +517,6 @@ fun FullPlayerScreen(
 
       Spacer(modifier = Modifier.height(10.dp))
 
-      // Volume Slider
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -540,7 +524,7 @@ fun FullPlayerScreen(
         Icon(
           imageVector = Icons.Rounded.VolumeDown,
           contentDescription = null,
-          tint = spec.onSurface,
+          tint = onSurfaceColor,
           modifier = Modifier.size(20.dp)
         )
         Slider(
@@ -549,7 +533,7 @@ fun FullPlayerScreen(
           colors = SliderDefaults.colors(
             thumbColor = accent,
             activeTrackColor = accent,
-            inactiveTrackColor = spec.outline.copy(alpha = 0.35f)
+            inactiveTrackColor = outlineColor.copy(alpha = 0.35f)
           ),
           modifier = Modifier
             .weight(1f)
@@ -558,26 +542,25 @@ fun FullPlayerScreen(
         Icon(
           imageVector = Icons.Rounded.VolumeUp,
           contentDescription = null,
-          tint = spec.onSurface,
+          tint = onSurfaceColor,
           modifier = Modifier.size(20.dp)
         )
       }
 
       Spacer(modifier = Modifier.weight(1f))
 
-      // Bottom 4 Water-Glass Action Tiles
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
       ) {
         WaterPlayerActionTile(
           label = "Sleep",
-          icon = Icons.Rounded.SleepScore,
+          icon = Icons.Rounded.Bedtime,
           isGlass = isGlass,
-          surface = spec.surface,
+          surface = surfaceColor,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = outlineColor,
+          tint = onSurfaceColor,
           onClick = onOpenSleepTimer,
           modifier = Modifier.weight(1f)
         )
@@ -585,10 +568,10 @@ fun FullPlayerScreen(
           label = "Equalizer",
           icon = Icons.Rounded.GraphicEq,
           isGlass = isGlass,
-          surface = spec.surface,
+          surface = surfaceColor,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = outlineColor,
+          tint = onSurfaceColor,
           onClick = onOpenEqualizer,
           modifier = Modifier.weight(1f)
         )
@@ -596,10 +579,10 @@ fun FullPlayerScreen(
           label = "Share",
           icon = Icons.Rounded.Share,
           isGlass = isGlass,
-          surface = spec.surface,
+          surface = surfaceColor,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = outlineColor,
+          tint = onSurfaceColor,
           onClick = { song?.let(onShareSong) },
           modifier = Modifier.weight(1f)
         )
@@ -607,10 +590,10 @@ fun FullPlayerScreen(
           label = "Queue",
           icon = Icons.Rounded.QueueMusic,
           isGlass = isGlass,
-          surface = spec.surface,
+          surface = surfaceColor,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = outlineColor,
+          tint = onSurfaceColor,
           onClick = onOpenQueue,
           modifier = Modifier.weight(1f)
         )
@@ -618,7 +601,6 @@ fun FullPlayerScreen(
 
       Spacer(modifier = Modifier.height(10.dp))
 
-      // Lyrics Preview Card (Water-Glass)
       val previewLine = state.currentLyrics.firstOrNull()?.text
         ?: "Tap to view or import synced lyrics"
       Row(
@@ -627,9 +609,9 @@ fun FullPlayerScreen(
           .waterGlassSurface(
             shape = RoundedCornerShape(20.dp),
             isGlass = isGlass,
-            surface = spec.surface,
+            surface = surfaceColor,
             accent = accent,
-            outline = spec.outline,
+            outline = outlineColor,
             elevation = 4.dp
           )
           .clickable(onClick = onOpenLyrics)
@@ -646,13 +628,13 @@ fun FullPlayerScreen(
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = "Lyrics",
-            color = spec.onSurface,
+            color = onSurfaceColor,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold
           )
           Text(
             text = previewLine,
-            color = spec.onSurfaceVariant,
+            color = onSurfaceVariantColor,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -662,7 +644,7 @@ fun FullPlayerScreen(
         Icon(
           imageVector = Icons.Rounded.ChevronRight,
           contentDescription = null,
-          tint = spec.onSurfaceVariant
+          tint = onSurfaceVariantColor
         )
       }
 
