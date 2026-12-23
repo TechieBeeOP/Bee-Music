@@ -83,27 +83,32 @@ fun MiniPlayerBar(
 
   val tintBase = when (spec.id) {
     AppThemeId.DYNAMIC -> albumTint ?: spec.miniBarBg
-    AppThemeId.NEON_LIME -> Color(0xFF1F2622)
-    AppThemeId.WARM_TERRACOTTA -> Color(0xFF7B3E26)
-    AppThemeId.TEAL_YELLOW -> Color(0xFF0A4E54)
-    AppThemeId.NAVY_CORAL -> Color(0xFF0F254C)
+    AppThemeId.NEON_LIME -> Color(0xFF1A221D)
+    AppThemeId.WARM_TERRACOTTA -> Color(0xFF6F351F)
+    AppThemeId.TEAL_YELLOW -> Color(0xFF0A4A50)
+    AppThemeId.NAVY_CORAL -> Color(0xFF0D2144)
     AppThemeId.MINIMAL_WHITE -> Color.White
   }
 
   val useDarkInk = !isDarkGlassMini && !isDynamic
   val containerBgModifier = when {
-    isDarkGlassMini || isDynamic -> Modifier.background(
-      brush = Brush.horizontalGradient(
+    isDarkGlassMini -> Modifier.background(
+      brush = Brush.verticalGradient(
         listOf(
-          tintBase.copy(alpha = if (liquidGlass) 0.80f else 0.96f),
-          tintBase.copy(alpha = if (liquidGlass) 0.62f else 0.90f)
+          Color.White.copy(alpha = 0.14f),
+          tintBase.copy(alpha = 0.78f),
+          tintBase.copy(alpha = 0.56f)
         )
       ),
       shape = shape
     )
+    isDynamic -> Modifier.background(color = spec.miniBarBg, shape = shape)
     liquidGlass -> Modifier.background(
       brush = Brush.verticalGradient(
-        listOf(Color.White.copy(alpha = 0.84f), Color.White.copy(alpha = 0.58f))
+        listOf(
+          Color.White.copy(alpha = 0.92f),
+          Color.White.copy(alpha = 0.64f)
+        )
       ),
       shape = shape
     )
@@ -113,22 +118,22 @@ fun MiniPlayerBar(
   val borderBrush = if (liquidGlass) {
     Brush.linearGradient(
       listOf(
-        Color.White.copy(alpha = if (useDarkInk) 0.96f else 0.50f),
-        Color.White.copy(alpha = if (useDarkInk) 0.42f else 0.14f),
-        (if (useDarkInk) Color.White else tintBase).copy(alpha = if (useDarkInk) 0.78f else 0.35f)
+        Color.White.copy(alpha = if (useDarkInk) 0.98f else 0.62f),
+        Color.White.copy(alpha = if (useDarkInk) 0.45f else 0.18f),
+        (if (useDarkInk) Color.White else spec.accent).copy(alpha = if (useDarkInk) 0.80f else 0.42f)
       )
     )
   } else {
     Brush.linearGradient(
       listOf(
-        if (useDarkInk) spec.border else Color.White.copy(alpha = 0.16f),
-        if (useDarkInk) spec.border else Color.White.copy(alpha = 0.08f)
+        if (useDarkInk) spec.border else Color.White.copy(alpha = 0.18f),
+        if (useDarkInk) spec.border else Color.White.copy(alpha = 0.10f)
       )
     )
   }
 
   val titleColor = if (useDarkInk) spec.ink else Color.White
-  val subtitleColor = if (useDarkInk) spec.mutedInk else Color.White.copy(alpha = 0.76f)
+  val subtitleColor = if (useDarkInk) spec.mutedInk else Color.White.copy(alpha = 0.78f)
   val iconTint = if (useDarkInk) spec.ink else Color.White
   val progressActiveColor = when (spec.id) {
     AppThemeId.DYNAMIC -> Color.White
@@ -143,22 +148,22 @@ fun MiniPlayerBar(
     AppThemeId.NEON_LIME -> if (isDarkGlassMini) spec.primary else spec.ink
     AppThemeId.MINIMAL_WHITE -> spec.ink
     AppThemeId.WARM_TERRACOTTA -> if (isDarkGlassMini) Color.White else spec.primary
-    AppThemeId.TEAL_YELLOW -> if (isDarkGlassMini) Color.White.copy(alpha = 0.22f) else spec.accent
+    AppThemeId.TEAL_YELLOW -> if (isDarkGlassMini) Color.White.copy(alpha = 0.24f) else spec.accent
     AppThemeId.NAVY_CORAL -> if (isDarkGlassMini) Color.White else spec.accent
   }
   val playCircleIcon = when (spec.id) {
     AppThemeId.DYNAMIC -> Color(0xFF0E1714)
     AppThemeId.NEON_LIME -> if (isDarkGlassMini) Color(0xFF141914) else Color.White
-    AppThemeId.WARM_TERRACOTTA -> if (isDarkGlassMini) Color(0xFF7B3E26) else Color.White
+    AppThemeId.WARM_TERRACOTTA -> if (isDarkGlassMini) Color(0xFF6F351F) else Color.White
     AppThemeId.TEAL_YELLOW -> if (isDarkGlassMini) Color.White else spec.ink
     AppThemeId.NAVY_CORAL -> if (isDarkGlassMini) spec.primary else Color.White
     else -> Color.White
   }
   val showHalo = spec.id in listOf(AppThemeId.NEON_LIME, AppThemeId.TEAL_YELLOW, AppThemeId.NAVY_CORAL)
   val haloColor = when (spec.id) {
-    AppThemeId.NEON_LIME -> spec.primary.copy(alpha = if (isDarkGlassMini) 0.35f else 0.55f)
-    AppThemeId.TEAL_YELLOW -> spec.accent.copy(alpha = if (isDarkGlassMini) 0.22f else 0.45f)
-    AppThemeId.NAVY_CORAL -> (if (isDarkGlassMini) Color.White else spec.accent).copy(alpha = 0.32f)
+    AppThemeId.NEON_LIME -> spec.primary.copy(alpha = if (isDarkGlassMini) 0.36f else 0.55f)
+    AppThemeId.TEAL_YELLOW -> spec.accent.copy(alpha = if (isDarkGlassMini) 0.24f else 0.45f)
+    AppThemeId.NAVY_CORAL -> (if (isDarkGlassMini) Color.White else spec.accent).copy(alpha = 0.34f)
     else -> Color.Transparent
   }
   val showHeart = spec.id != AppThemeId.MINIMAL_WHITE && !isDynamic
@@ -169,14 +174,14 @@ fun MiniPlayerBar(
       .fillMaxWidth()
       .padding(horizontal = 12.dp, vertical = 4.dp)
       .shadow(
-        elevation = if (liquidGlass) 12.dp else 8.dp,
+        elevation = if (liquidGlass) 16.dp else 8.dp,
         shape = shape,
-        ambientColor = Color.Black.copy(0.18f),
-        spotColor = Color.Black.copy(0.18f)
+        ambientColor = Color.Black.copy(alpha = if (liquidGlass) 0.24f else 0.16f),
+        spotColor = Color.Black.copy(alpha = if (liquidGlass) 0.24f else 0.16f)
       )
       .clip(shape)
       .then(containerBgModifier)
-      .border(if (liquidGlass) 1.2.dp else 1.dp, borderBrush, shape)
+      .border(if (liquidGlass) 1.35.dp else 1.dp, borderBrush, shape)
       .clickable { onClick() }
       .testTag("mini_player_bar")
   ) {
@@ -190,7 +195,17 @@ fun MiniPlayerBar(
         AlbumArtwork(
           model = song.albumArtUri,
           shape = if (isCircularArt) CircleShape else RoundedCornerShape(10.dp),
-          modifier = Modifier.size(44.dp)
+          modifier = Modifier
+            .size(44.dp)
+            .then(
+              if (liquidGlass) {
+                Modifier.border(
+                  1.dp,
+                  Color.White.copy(alpha = if (useDarkInk) 0.85f else 0.45f),
+                  if (isCircularArt) CircleShape else RoundedCornerShape(10.dp)
+                )
+              } else Modifier
+            )
         )
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -244,6 +259,11 @@ fun MiniPlayerBar(
               .size(40.dp)
               .clip(CircleShape)
               .background(playCircleBg)
+              .then(
+                if (liquidGlass) {
+                  Modifier.border(1.dp, Color.White.copy(alpha = 0.55f), CircleShape)
+                } else Modifier
+              )
               .clickable { onPlayPause() }
               .testTag("mini_play_pause_button"),
             contentAlignment = Alignment.Center
