@@ -2,16 +2,21 @@ package com.example
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.model.BrightnessMode
 import com.example.ui.navigation.BeeMusicApp
 import com.example.ui.theme.BeeMusicTheme
 import com.example.ui.viewmodel.BeeMusicViewModel
@@ -37,6 +42,33 @@ class MainActivity : ComponentActivity() {
 
     setContent {
       val state by viewModel.uiState.collectAsStateWithLifecycle()
+      val systemDark = isSystemInDarkTheme()
+      val effectiveDark = if (state.settings.themeId.supportsBrightness) {
+        when (state.settings.brightnessMode) {
+          BrightnessMode.SYSTEM -> systemDark
+          BrightnessMode.LIGHT -> false
+          BrightnessMode.DARK -> true
+        }
+      } else {
+        false
+      }
+
+      DisposableEffect(effectiveDark) {
+        enableEdgeToEdge(
+          statusBarStyle = if (effectiveDark) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+          } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+          },
+          navigationBarStyle = if (effectiveDark) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+          } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+          }
+        )
+        onDispose {}
+      }
+
       BeeMusicTheme(
         settings = state.settings,
         albumTint = state.albumTint
