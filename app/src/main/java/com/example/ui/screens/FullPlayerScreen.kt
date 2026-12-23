@@ -226,7 +226,7 @@ fun FullPlayerScreen(
             )
             Spacer(modifier = Modifier.width(5.dp))
             Text(
-              text = playback.outputDeviceName.ifBlank { "Phone speaker" },
+              text = "Phone speaker",
               color = onSurfaceColor,
               fontSize = 13.sp,
               fontWeight = FontWeight.Bold,
