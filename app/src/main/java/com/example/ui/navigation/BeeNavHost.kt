@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -337,7 +336,6 @@ fun BeeMusicApp(
         }
       }
 
-      // Floating MiniPlayer + Bottom Nav chrome
       if (showChrome) {
         Column(
           modifier = Modifier.align(Alignment.BottomCenter)
@@ -370,7 +368,6 @@ fun BeeMusicApp(
     }
   }
 
-  // Modal Sheets & Dialogs
   if (showQueueSheet) {
     PlayingQueueSheet(
       queue = state.playback.queue,
