@@ -39,7 +39,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material.icons.rounded.SleepScore
+import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -72,7 +72,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.example.data.model.RepeatMode
 import com.example.data.model.Song
 import com.example.ui.components.liquidGlassBlur
 import com.example.ui.components.WaterDropGlassOverlay
@@ -198,8 +197,8 @@ fun FullPlayerScreen(
           isGlass = isGlass,
           surface = spec.surface,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = spec.border,
+          tint = spec.ink,
           onClick = onBack
         )
 
@@ -210,7 +209,7 @@ fun FullPlayerScreen(
               isGlass = isGlass,
               surface = spec.surface,
               accent = accent,
-              outline = spec.outline,
+              outline = spec.border,
               elevation = 4.dp
             )
             .clickable(onClick = onOpenOutputPicker)
@@ -228,13 +227,13 @@ fun FullPlayerScreen(
             Icon(
               imageVector = Icons.Rounded.Speaker,
               contentDescription = null,
-              tint = spec.onSurface,
+              tint = spec.ink,
               modifier = Modifier.size(14.dp)
             )
             Spacer(modifier = Modifier.width(5.dp))
             Text(
-              text = playback.outputDeviceName.ifBlank { "Phone speaker" },
-              color = spec.onSurface,
+              text = "Phone speaker",
+              color = spec.ink,
               fontSize = 13.sp,
               fontWeight = FontWeight.Bold,
               maxLines = 1,
@@ -249,8 +248,8 @@ fun FullPlayerScreen(
           isGlass = isGlass,
           surface = spec.surface,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = spec.border,
+          tint = spec.ink,
           onClick = { song?.let(onOverflow) }
         )
       }
@@ -322,7 +321,7 @@ fun FullPlayerScreen(
         } else {
           Text(
             text = song?.title?.take(2)?.uppercase().orEmpty(),
-            color = spec.onSurface,
+            color = spec.ink,
             fontSize = 36.sp,
             fontWeight = FontWeight.Black
           )
@@ -367,7 +366,7 @@ fun FullPlayerScreen(
         ) {
           Text(
             text = song?.title ?: "No track selected",
-            color = spec.onSurface,
+            color = spec.ink,
             fontSize = 27.sp,
             lineHeight = 32.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -381,7 +380,7 @@ fun FullPlayerScreen(
               .filter { it.isNotBlank() }
               .joinToString(" • ")
               .ifBlank { "Bee Music" },
-            color = spec.onSurfaceVariant,
+            color = spec.mutedInk,
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
@@ -399,8 +398,8 @@ fun FullPlayerScreen(
           isGlass = isGlass,
           surface = spec.surface,
           accent = accent,
-          border = spec.outline,
-          tint = if (isFav) accent else spec.onSurface,
+          border = spec.border,
+          tint = if (isFav) accent else spec.ink,
           onClick = { song?.let { onToggleFavorite(it.id) } }
         )
       }
@@ -416,7 +415,7 @@ fun FullPlayerScreen(
         colors = SliderDefaults.colors(
           thumbColor = accent,
           activeTrackColor = accent,
-          inactiveTrackColor = spec.outline.copy(alpha = 0.35f)
+          inactiveTrackColor = spec.border.copy(alpha = 0.35f)
         ),
         modifier = Modifier.fillMaxWidth()
       )
@@ -427,13 +426,13 @@ fun FullPlayerScreen(
       ) {
         Text(
           text = formatDuration(position),
-          color = spec.onSurface,
+          color = spec.ink,
           fontSize = 13.sp,
           fontWeight = FontWeight.Bold
         )
         Text(
           text = formatDuration(duration),
-          color = spec.onSurface,
+          color = spec.ink,
           fontSize = 13.sp,
           fontWeight = FontWeight.Bold
         )
@@ -450,7 +449,7 @@ fun FullPlayerScreen(
         Icon(
           imageVector = Icons.Rounded.Shuffle,
           contentDescription = "Shuffle",
-          tint = if (playback.shuffleEnabled) accent else spec.onSurface,
+          tint = if (playback.shuffleEnabled) accent else spec.ink,
           modifier = Modifier
             .size(26.dp)
             .clip(CircleShape)
@@ -463,8 +462,8 @@ fun FullPlayerScreen(
           isGlass = isGlass,
           surface = spec.surface,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = spec.border,
+          tint = spec.ink,
           size = 56,
           shape = RoundedCornerShape(18.dp),
           onClick = onPrevious
@@ -515,21 +514,21 @@ fun FullPlayerScreen(
           isGlass = isGlass,
           surface = spec.surface,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = spec.border,
+          tint = spec.ink,
           size = 56,
           shape = RoundedCornerShape(18.dp),
           onClick = onNext
         )
 
         val repeatIcon = when (playback.repeatMode) {
-          RepeatMode.ONE -> Icons.Rounded.RepeatOne
+          REPEAT_ONE -> Icons.Rounded.RepeatOne
           else -> Icons.Rounded.Repeat
         }
         Icon(
           imageVector = repeatIcon,
           contentDescription = "Repeat",
-          tint = if (playback.repeatMode != RepeatMode.OFF) accent else spec.onSurface,
+          tint = if (playback.repeatMode != REPEAT_OFF) accent else spec.ink,
           modifier = Modifier
             .size(26.dp)
             .clip(CircleShape)
@@ -547,7 +546,7 @@ fun FullPlayerScreen(
         Icon(
           imageVector = Icons.Rounded.VolumeDown,
           contentDescription = null,
-          tint = spec.onSurface,
+          tint = spec.ink,
           modifier = Modifier.size(20.dp)
         )
         Slider(
@@ -556,7 +555,7 @@ fun FullPlayerScreen(
           colors = SliderDefaults.colors(
             thumbColor = accent,
             activeTrackColor = accent,
-            inactiveTrackColor = spec.outline.copy(alpha = 0.35f)
+            inactiveTrackColor = spec.border.copy(alpha = 0.35f)
           ),
           modifier = Modifier
             .weight(1f)
@@ -565,7 +564,7 @@ fun FullPlayerScreen(
         Icon(
           imageVector = Icons.Rounded.VolumeUp,
           contentDescription = null,
-          tint = spec.onSurface,
+          tint = spec.ink,
           modifier = Modifier.size(20.dp)
         )
       }
@@ -579,12 +578,12 @@ fun FullPlayerScreen(
       ) {
         WaterPlayerActionTile(
           label = "Sleep",
-          icon = Icons.Rounded.SleepScore,
+          icon = Icons.Outlined.Bedtime,
           isGlass = isGlass,
           surface = spec.surface,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = spec.border,
+          tint = spec.ink,
           onClick = onOpenSleepTimer,
           modifier = Modifier.weight(1f)
         )
@@ -594,8 +593,8 @@ fun FullPlayerScreen(
           isGlass = isGlass,
           surface = spec.surface,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = spec.border,
+          tint = spec.ink,
           onClick = onOpenEqualizer,
           modifier = Modifier.weight(1f)
         )
@@ -605,8 +604,8 @@ fun FullPlayerScreen(
           isGlass = isGlass,
           surface = spec.surface,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = spec.border,
+          tint = spec.ink,
           onClick = { song?.let(onShareSong) },
           modifier = Modifier.weight(1f)
         )
@@ -616,8 +615,8 @@ fun FullPlayerScreen(
           isGlass = isGlass,
           surface = spec.surface,
           accent = accent,
-          border = spec.outline,
-          tint = spec.onSurface,
+          border = spec.border,
+          tint = spec.ink,
           onClick = onOpenQueue,
           modifier = Modifier.weight(1f)
         )
@@ -636,7 +635,7 @@ fun FullPlayerScreen(
             isGlass = isGlass,
             surface = spec.surface,
             accent = accent,
-            outline = spec.outline,
+            outline = spec.border,
             elevation = 4.dp
           )
           .clickable(onClick = onOpenLyrics)
@@ -653,13 +652,13 @@ fun FullPlayerScreen(
         Column(modifier = Modifier.weight(1f)) {
           Text(
             text = "Lyrics",
-            color = spec.onSurface,
+            color = spec.ink,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold
           )
           Text(
             text = previewLine,
-            color = spec.onSurfaceVariant,
+            color = spec.mutedInk,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -669,7 +668,7 @@ fun FullPlayerScreen(
         Icon(
           imageVector = Icons.Rounded.ChevronRight,
           contentDescription = null,
-          tint = spec.onSurfaceVariant
+          tint = spec.mutedInk
         )
       }
 
@@ -817,3 +816,8 @@ private fun formatDuration(ms: Long): String {
   val sec = totalSec % 60L
   return String.format(Locale.US, "%02d:%02d", min, sec)
 }
+
+// Media3 repeat modes (stored as Int in PlaybackSnapshot.repeatMode)
+private const val REPEAT_OFF = 0
+private const val REPEAT_ONE = 1
+private const val REPEAT_ALL = 2
