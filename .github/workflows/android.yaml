@@ -48,7 +48,7 @@ jobs:
 
       - name: Prepare Fixed Signing Key (for seamless updates without uninstall)
         run: |
-          mkdir -p ~/.android
+          mkdir -p ~/.android app
           if [ -n "${{ secrets.BEE_KEYSTORE_BASE64 }}" ]; then
             echo "${{ secrets.BEE_KEYSTORE_BASE64 }}" | base64 -d > ~/.android/debug.keystore
             echo "Using BEE_KEYSTORE_BASE64 from repository secrets."
@@ -62,6 +62,10 @@ jobs:
               -dname "CN=BeeMusic,OU=Bee,O=TechieBeeOP,L=Rajshahi,S=Rajshahi,C=BD"
             echo "Generated fallback debug.keystore."
           fi
+
+          # app/build.gradle.kts যে পাথই খুঁজুক, সেখানে কপি রেখে দেওয়া
+          cp ~/.android/debug.keystore ./debug.keystore
+          cp ~/.android/debug.keystore ./app/debug.keystore
 
       - name: Update Version in app/build.gradle.kts
         run: |
