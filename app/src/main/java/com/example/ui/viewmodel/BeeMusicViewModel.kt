@@ -102,10 +102,18 @@ data class BeeUiState(
   }
 
   fun sortedCustomPlaylists(): List<CustomPlaylist> = when (settings.playlistSort) {
-    PlaylistSortOption.NAME_ASC -> customPlaylists.sortedWith(compareByDescending<CustomPlaylist> { it.isPinned }.thenBy { it.name.lowercase() })
-    PlaylistSortOption.NAME_DESC -> customPlaylists.sortedWith(compareByDescending<CustomPlaylist> { it.isPinned }.thenByDescending { it.name.lowercase() })
-    PlaylistSortOption.COUNT_DESC -> customPlaylists.sortedWith(compareByDescending<CustomPlaylist> { it.isPinned }.thenByDescending { it.songIds.size })
-    PlaylistSortOption.RECENT -> customPlaylists.sortedWith(compareByDescending<CustomPlaylist> { it.isPinned }.thenByDescending { it.createdAtMs })
+    PlaylistSortOption.NAME_ASC -> customPlaylists.sortedWith(
+      compareByDescending<CustomPlaylist> { it.isPinned }.thenBy { it.name.lowercase() }
+    )
+    PlaylistSortOption.NAME_DESC -> customPlaylists.sortedWith(
+      compareByDescending<CustomPlaylist> { it.isPinned }.thenByDescending { it.name.lowercase() }
+    )
+    PlaylistSortOption.COUNT_DESC -> customPlaylists.sortedWith(
+      compareByDescending<CustomPlaylist> { it.isPinned }.thenByDescending { it.songIds.size }
+    )
+    PlaylistSortOption.RECENT -> customPlaylists.sortedWith(
+      compareByDescending<CustomPlaylist> { it.isPinned }.thenByDescending { it.createdAtMs }
+    )
   }
 }
 
@@ -165,11 +173,21 @@ class BeeMusicViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch {
       playbackController.snapshot.collect { snap ->
         val song = snap.currentSong
-        if (song != null && song.id != lastLoadedArtId) {
-          lastLoadedArtId = song.id
-          _albumTint.value = AlbumColorExtractor.extractDominantColor(getApplication(), song.albumArtUri)
+        if (song == null) {
+          lastLoadedArtId = -1L
+          lastLoadedLyricsId = -1L
+          _albumTint.value = null
+          _currentLyrics.value = emptyList()
+          return@collect
         }
-        if (song != null && song.id != lastLoadedLyricsId) {
+        if (song.id != lastLoadedArtId) {
+          lastLoadedArtId = song.id
+          _albumTint.value = null
+          _albumTint.value = withContext(Dispatchers.IO) {
+            AlbumColorExtractor.extractDominantColor(getApplication(), song.albumArtUri)
+          }
+        }
+        if (song.id != lastLoadedLyricsId) {
           lastLoadedLyricsId = song.id
           loadLyricsForSong(song)
         }
@@ -183,7 +201,9 @@ class BeeMusicViewModel(application: Application) : AndroidViewModel(application
       _currentLyrics.value = parseLrcLyrics(saved)
       return
     }
-    val companion = mediaRepo.readCompanionLrc(song)
+    val companion = withContext(Dispatchers.IO) {
+      runCatching { mediaRepo.readCompanionLrc(song) }.getOrNull()
+    }
     _currentLyrics.value = if (!companion.isNullOrBlank()) parseLrcLyrics(companion) else emptyList()
   }
 
@@ -196,7 +216,9 @@ class BeeMusicViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch {
       _isScanning.value = true
       val minSec = uiState.value.settings.minDurationSec
-      val scanned = mediaRepo.scanAudioLibrary(minSec)
+      val scanned = withContext(Dispatchers.IO) {
+        mediaRepo.scanAudioLibrary(minSec)
+      }
       _songs.value = scanned
       _isScanning.value = false
       _statusMessage.value = "Scanned ${scanned.size} songs"
@@ -231,14 +253,17 @@ class BeeMusicViewModel(application: Application) : AndroidViewModel(application
   fun toggleShuffle() = playbackController.toggleShuffle()
   fun cycleRepeatMode() = playbackController.cycleRepeatMode()
   fun cyclePlaybackSpeed() = playbackController.cyclePlaybackSpeed()
+
   fun playNext(song: Song) {
     playbackController.playNext(song)
     _statusMessage.value = "Added to play next"
   }
+
   fun addToQueue(song: Song) {
     playbackController.addToQueue(song)
     _statusMessage.value = "Added to queue"
   }
+
   fun removeFromQueue(index: Int) = playbackController.removeFromQueue(index)
   fun jumpToQueueIndex(index: Int) = playbackController.jumpToQueueIndex(index)
   fun moveQueueItem(from: Int, to: Int) = playbackController.moveQueueItem(from, to)
@@ -325,7 +350,15 @@ class BeeMusicViewModel(application: Application) : AndroidViewModel(application
   }
 
   fun setTheme(themeId: AppThemeId) {
-    viewModelScope.launch { settingsStore.setTheme(themeId) }
+    viewModelScope.launch {
+      settingsStore.setTheme(themeId)
+      if (!themeId.supportsMaterialYou) {
+        settingsStore.setMaterialYou(false)
+      }
+      if (!themeId.supportsAmoled) {
+        settingsStore.setExtraDarkAmoled(false)
+      }
+    }
   }
 
   fun setBrightnessMode(mode: BrightnessMode) {
