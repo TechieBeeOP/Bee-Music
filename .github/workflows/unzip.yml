@@ -1,4 +1,4 @@
-name: Auto Unzip beemusic.zip
+name: Auto Unzip BeeMusic.zip
 
 on:
   workflow_dispatch:
