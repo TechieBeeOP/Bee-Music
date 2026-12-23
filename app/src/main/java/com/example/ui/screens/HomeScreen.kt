@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Person
@@ -92,7 +93,17 @@ private enum class HomeChip(val label: String) {
   ALL("All"),
   FOLDERS("Folders"),
   ALBUMS("Albums"),
-  ARTISTS("Artists")
+  ARTISTS("Artists"),
+  SONGS("Songs"),
+  PLAYLISTS("Playlists"),
+  FAVOURITES("Favourites"),
+  GENRES("Genres");
+
+  companion object {
+    val DEFAULT_CHIPS = listOf(ALL, FOLDERS, ALBUMS, ARTISTS)
+    // Golden Hour (Teal Yellow) mockup chips
+    val TEAL_CHIPS = listOf(ALL, SONGS, PLAYLISTS, FAVOURITES, ARTISTS, GENRES)
+  }
 }
 
 @Composable
@@ -397,7 +408,7 @@ fun HomeScreen(
           contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
           horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-          items(HomeChip.entries) { chip ->
+          items(if (spec.id == AppThemeId.TEAL_YELLOW) HomeChip.TEAL_CHIPS else HomeChip.DEFAULT_CHIPS) { chip ->
             val selected = chip == activeChip
             val chipModifier = if (selected) {
               val activeBg = if (spec.id == AppThemeId.DYNAMIC) {
@@ -536,7 +547,54 @@ fun HomeScreen(
         }
       } else {
         when (activeChip) {
-          HomeChip.FOLDERS -> {
+          HomeChip.SONGS -> {
+            item { SectionTitle("Songs", spec) }
+            items(filteredSongs, key = { "hs_${it.id}" }) { song ->
+              HomeSongRow(
+                song = song,
+                state = state,
+                spec = spec,
+                liquidGlass = liquidGlass,
+                onPlay = { onPlaySong(song, filteredSongs) },
+                onOverflow = { onSongOverflow(song) }
+              )
+            }
+          }
+
+          HomeChip.FAVOURITES -> {
+            val favs = state.songsForSmartPlaylist(SmartPlaylistType.FAVORITES)
+            item { SectionTitle("Favourites", spec) }
+            items(favs, key = { "hfav_${it.id}" }) { song ->
+              HomeSongRow(
+                song = song,
+                state = state,
+                spec = spec,
+                liquidGlass = liquidGlass,
+                onPlay = { onPlaySong(song, favs) },
+                onOverflow = { onSongOverflow(song) }
+              )
+            }
+          }
+
+          HomeChip.PLAYLISTS -> {
+            item { SectionTitle("Playlists", spec) }
+            items(SmartPlaylistType.entries, key = { "hpl_${it.name}" }) { smart ->
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = 16.dp, vertical = 4.dp)
+                  .beeSurface(spec = spec, liquidGlass = liquidGlass, shape = RoundedCornerShape(16.dp), solidColor = spec.surface, lightAlpha = 0.70f, darkAlpha = 0.14f)
+                  .clickable { onOpenSmartPlaylist(smart) }
+                  .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+              ) {
+                Text(smart.title, style = MaterialTheme.typography.titleSmall, color = spec.ink, modifier = Modifier.weight(1f))
+                Text("${state.songsForSmartPlaylist(smart).size} songs", style = MaterialTheme.typography.bodySmall, color = spec.mutedInk)
+              }
+            }
+          }
+
+          HomeChip.FOLDERS, HomeChip.GENRES -> {
             item { SectionTitle("Folders", spec) }
             items(state.folders, key = { "hf_${it.path}" }) { folder ->
               HomeFolderCard(folder, spec, liquidGlass, onClick = { onOpenFolder(folder) })
@@ -896,6 +954,10 @@ private fun FeaturedBannerCard(
         }
       }
     }
+    if (spec.id == AppThemeId.TEAL_YELLOW) {
+      TealFeaturedContent(spec = spec, songCount = songs.size, onPlay = onPlay)
+      return@Box
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
       Box(
         modifier = Modifier
@@ -1162,5 +1224,92 @@ private fun SectionTitle(
   ) {
     Text(title, style = MaterialTheme.typography.titleLarge, color = spec.ink)
     trailing?.invoke()
+  }
+}
+
+@Composable
+private fun TealFeaturedContent(
+  spec: BeeThemeSpec,
+  songCount: Int,
+  onPlay: () -> Unit
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically
+  ) {
+    // Golden-yellow artwork tile with headphones, like the mockup
+    Box(
+      modifier = Modifier
+        .size(96.dp)
+        .clip(RoundedCornerShape(22.dp))
+        .background(
+          Brush.linearGradient(listOf(Color(0xFFFFE27A), Color(0xFFFFC629), Color(0xFFF2A900)))
+        )
+        .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(22.dp)),
+      contentAlignment = Alignment.Center
+    ) {
+      Icon(
+        imageVector = Icons.Rounded.Headphones,
+        contentDescription = null,
+        tint = Color(0xFF112A30),
+        modifier = Modifier.size(54.dp)
+      )
+    }
+    Spacer(Modifier.width(14.dp))
+    Column(modifier = Modifier.weight(1f)) {
+      Box(
+        modifier = Modifier
+          .clip(RoundedCornerShape(8.dp))
+          .background(spec.accent)
+          .padding(horizontal = 8.dp, vertical = 3.dp)
+      ) {
+        Text(
+          text = "FEATURED PLAYLIST",
+          style = BadgeEyebrowStyle,
+          color = spec.ink
+        )
+      }
+      Spacer(Modifier.height(6.dp))
+      Text(
+        text = "Golden Hour Vibes",
+        style = MaterialTheme.typography.titleLarge,
+        color = Color.White
+      )
+      Text(
+        text = "Chill Beats for Your Day",
+        style = MaterialTheme.typography.bodySmall,
+        color = Color.White.copy(alpha = 0.82f)
+      )
+      Spacer(Modifier.height(10.dp))
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+          modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(Color.White.copy(alpha = 0.18f))
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+        ) {
+          Text(
+            text = "$songCount songs",
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White
+          )
+        }
+        Spacer(Modifier.weight(1f))
+        Box(
+          modifier = Modifier
+            .size(42.dp)
+            .clip(CircleShape)
+            .background(spec.accent)
+            .clickable { onPlay() },
+          contentAlignment = Alignment.Center
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.PlayArrow,
+            contentDescription = stringResource(R.string.cd_play),
+            tint = Color(0xFF1A1412)
+          )
+        }
+      }
+    }
   }
 }
