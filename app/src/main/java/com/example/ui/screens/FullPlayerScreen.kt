@@ -76,7 +76,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -137,18 +136,24 @@ fun FullPlayerScreen(
   val spec = LocalBeeThemeSpec.current
   val liquidGlass = LocalLiquidGlass.current
   val albumTint = LocalAlbumTint.current
-  val context = LocalContext.current
   val playback = state.playback
   val song = playback.currentSong
   if (song == null) {
-    Box(modifier = modifier.fillMaxSize().background(spec.background), contentAlignment = Alignment.Center) {
+    Box(
+      modifier = modifier
+        .fillMaxSize()
+        .background(spec.background),
+      contentAlignment = Alignment.Center
+    ) {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text("Nothing playing yet", style = MaterialTheme.typography.titleMedium, color = spec.ink)
         Spacer(Modifier.height(12.dp))
         Text(
           "Back to library",
           color = spec.primary,
-          modifier = Modifier.clickable { onBack() }.padding(12.dp)
+          modifier = Modifier
+            .clickable { onBack() }
+            .padding(12.dp)
         )
       }
     }
@@ -176,8 +181,6 @@ fun FullPlayerScreen(
   val activeLyric = state.currentLyrics.lastOrNull { it.timeMs <= playback.positionMs }?.text
     ?: "Tap to view or import synced lyrics"
 
-  // Strictly separated gesture thresholds:
-  // Horizontal swipe on album art -> Next/Prev; Vertical swipe down anywhere -> Collapse to MiniPlayer
   val scope = rememberCoroutineScope()
   val density = LocalDensity.current
   val dismissThresholdPx = with(density) { 110.dp.toPx() }
@@ -227,7 +230,6 @@ fun FullPlayerScreen(
           onDrag = { change, dragAmount ->
             totalDragX += dragAmount.x
             totalDragY += dragAmount.y
-            // Require clear downward vertical dominance so horizontal track swipes never dismiss
             if (!verticalDragLocked && totalDragY > 18f && abs(totalDragY) > abs(totalDragX) * 1.4f) {
               verticalDragLocked = true
             }
@@ -242,7 +244,6 @@ fun FullPlayerScreen(
       .statusBarsPadding()
       .navigationBarsPadding()
   ) {
-    // Soft ambient Liquid Glass glow washes behind frosted player controls
     GlassAmbientBackdrop(
       spec = spec,
       liquidGlass = liquidGlass && !isDynamic,
@@ -250,16 +251,31 @@ fun FullPlayerScreen(
       modifier = Modifier.fillMaxSize()
     )
 
-    // Decorative theme-specific background motifs (zero theme-name badge!)
     if (spec.id == AppThemeId.TEAL_YELLOW) {
       Canvas(modifier = Modifier.fillMaxSize()) {
-        drawCircle(Color(0xFFD9ECEB).copy(alpha = if (liquidGlass) 0.55f else 1f), radius = size.width * 0.44f, center = Offset(size.width * 0.25f, size.height * 0.27f))
-        drawCircle(Color(0xFFFFC629).copy(alpha = if (liquidGlass) 0.45f else 0.92f), radius = size.width * 0.28f, center = Offset(size.width * 0.78f, size.height * 0.24f))
+        drawCircle(
+          Color(0xFFD9ECEB).copy(alpha = if (liquidGlass) 0.55f else 1f),
+          radius = size.width * 0.44f,
+          center = Offset(size.width * 0.25f, size.height * 0.27f)
+        )
+        drawCircle(
+          Color(0xFFFFC629).copy(alpha = if (liquidGlass) 0.45f else 0.92f),
+          radius = size.width * 0.28f,
+          center = Offset(size.width * 0.78f, size.height * 0.24f)
+        )
       }
     } else if (spec.id == AppThemeId.NAVY_CORAL) {
       Canvas(modifier = Modifier.fillMaxSize()) {
-        drawCircle(Color(0xFF0E2148).copy(alpha = if (liquidGlass) 0.14f else 1f), radius = size.width * 0.16f, center = Offset(size.width * 0.04f, size.height * 0.05f))
-        drawCircle(Color(0xFFFF6B4A).copy(alpha = 0.18f), radius = size.width * 0.10f, center = Offset(size.width * 0.96f, size.height * 0.18f))
+        drawCircle(
+          Color(0xFF0E2148).copy(alpha = if (liquidGlass) 0.14f else 1f),
+          radius = size.width * 0.16f,
+          center = Offset(size.width * 0.04f, size.height * 0.05f)
+        )
+        drawCircle(
+          Color(0xFFFF6B4A).copy(alpha = 0.18f),
+          radius = size.width * 0.10f,
+          center = Offset(size.width * 0.96f, size.height * 0.18f)
+        )
       }
     }
 
@@ -270,7 +286,7 @@ fun FullPlayerScreen(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.SpaceBetween
     ) {
-      // HEADER — NO theme-name badge!
+      // HEADER
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -296,7 +312,6 @@ fun FullPlayerScreen(
           Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(R.string.cd_back), tint = fg)
         }
 
-        // Output selector pill (no theme name!)
         Row(
           modifier = Modifier
             .beeSurface(
@@ -316,7 +331,12 @@ fun FullPlayerScreen(
             .testTag("player_output_pill"),
           verticalAlignment = Alignment.CenterVertically
         ) {
-          Icon(Icons.Rounded.Speaker, contentDescription = null, tint = if (spec.id == AppThemeId.TEAL_YELLOW) spec.primary else fg, modifier = Modifier.size(16.dp))
+          Icon(
+            Icons.Rounded.Speaker,
+            contentDescription = null,
+            tint = if (spec.id == AppThemeId.TEAL_YELLOW) spec.primary else fg,
+            modifier = Modifier.size(16.dp)
+          )
           Spacer(Modifier.width(6.dp))
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (spec.id == AppThemeId.TEAL_YELLOW) {
@@ -355,7 +375,7 @@ fun FullPlayerScreen(
         }
       }
 
-      // HERO ARTWORK matching each theme's exact geometry + horizontal swipe for Next/Prev
+      // HERO ARTWORK + horizontal swipe for Next/Prev
       Box(
         modifier = Modifier
           .fillMaxWidth()
@@ -405,7 +425,11 @@ fun FullPlayerScreen(
                 .border(
                   width = if (liquidGlass) 1.5.dp else 0.dp,
                   brush = Brush.linearGradient(
-                    listOf(Color.White.copy(alpha = if (liquidGlass) 0.85f else 0f), Color.White.copy(alpha = if (liquidGlass) 0.25f else 0f), Color.White.copy(alpha = if (liquidGlass) 0.65f else 0f))
+                    listOf(
+                      Color.White.copy(alpha = if (liquidGlass) 0.85f else 0f),
+                      Color.White.copy(alpha = if (liquidGlass) 0.25f else 0f),
+                      Color.White.copy(alpha = if (liquidGlass) 0.65f else 0f)
+                    )
                   ),
                   shape = artShape
                 )
@@ -434,7 +458,6 @@ fun FullPlayerScreen(
                   drawCircle(color = spec.accent, radius = 4.dp.toPx(), center = Offset(center.x - r * 0.72f, center.y - r * 0.7f))
                 }
               } else if (liquidGlass || spec.artworkShape == ArtworkShapeStyle.CIRCULAR_HALO) {
-                // Thick translucent frosted glass outer halo ring matching Neon Lime / Warm / Teal glass refs
                 Box(
                   modifier = Modifier
                     .fillMaxSize(0.96f)
@@ -442,7 +465,9 @@ fun FullPlayerScreen(
                     .background(if (liquidGlass) Color.White.copy(alpha = 0.36f) else spec.primary.copy(alpha = 0.14f))
                     .border(
                       width = if (liquidGlass) 2.dp else 0.dp,
-                      brush = Brush.linearGradient(listOf(Color.White.copy(0.95f), Color.White.copy(0.28f), Color.White.copy(0.80f))),
+                      brush = Brush.linearGradient(
+                        listOf(Color.White.copy(0.95f), Color.White.copy(0.28f), Color.White.copy(0.80f))
+                      ),
                       shape = CircleShape
                     )
                 )
@@ -460,7 +485,7 @@ fun FullPlayerScreen(
         }
       }
 
-      // METADATA BLOCK (per-theme alignment & badges)
+      // METADATA BLOCK
       Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = when (spec.id) {
@@ -498,7 +523,11 @@ fun FullPlayerScreen(
               useTwoTone = spec.useTwoToneTitle,
               style = MaterialTheme.typography.headlineMedium,
               maxLines = 1,
-              textAlign = if (spec.id in listOf(AppThemeId.WARM_TERRACOTTA, AppThemeId.TEAL_YELLOW, AppThemeId.NAVY_CORAL)) TextAlign.Center else TextAlign.Start
+              textAlign = if (spec.id in listOf(AppThemeId.WARM_TERRACOTTA, AppThemeId.TEAL_YELLOW, AppThemeId.NAVY_CORAL)) {
+                TextAlign.Center
+              } else {
+                TextAlign.Start
+              }
             )
             val metaLine = buildString {
               append(song.artist)
@@ -518,13 +547,25 @@ fun FullPlayerScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
               IconButton(
                 onClick = { onAddToPlaylist(song) },
-                modifier = Modifier.beeSurface(spec = spec, liquidGlass = liquidGlass, shape = CircleShape, solidColor = Color.Transparent, borderWidth = if (liquidGlass) 1.dp else 0.dp)
+                modifier = Modifier.beeSurface(
+                  spec = spec,
+                  liquidGlass = liquidGlass,
+                  shape = CircleShape,
+                  solidColor = Color.Transparent,
+                  borderWidth = if (liquidGlass) 1.dp else 0.dp
+                )
               ) {
                 Icon(Icons.Rounded.AddCircleOutline, contentDescription = "Add to playlist", tint = fg)
               }
               IconButton(
                 onClick = { onShareSong(song) },
-                modifier = Modifier.beeSurface(spec = spec, liquidGlass = liquidGlass, shape = CircleShape, solidColor = Color.Transparent, borderWidth = if (liquidGlass) 1.dp else 0.dp)
+                modifier = Modifier.beeSurface(
+                  spec = spec,
+                  liquidGlass = liquidGlass,
+                  shape = CircleShape,
+                  solidColor = Color.Transparent,
+                  borderWidth = if (liquidGlass) 1.dp else 0.dp
+                )
               ) {
                 Icon(Icons.Outlined.Share, contentDescription = "Share track", tint = fg)
               }
@@ -533,7 +574,13 @@ fun FullPlayerScreen(
             IconButton(
               onClick = { onOverflow(song) },
               modifier = Modifier
-                .beeSurface(spec = spec, liquidGlass = liquidGlass, shape = CircleShape, solidColor = Color.White.copy(alpha = 0.12f), darkAlpha = 0.18f)
+                .beeSurface(
+                  spec = spec,
+                  liquidGlass = liquidGlass,
+                  shape = CircleShape,
+                  solidColor = Color.White.copy(alpha = 0.12f),
+                  darkAlpha = 0.18f
+                )
                 .testTag("player_meta_overflow_button")
             ) {
               Icon(Icons.Rounded.MoreHoriz, contentDescription = stringResource(R.string.cd_more_options), tint = fg)
@@ -589,7 +636,7 @@ fun FullPlayerScreen(
         onSeekTo = onSeekTo
       )
 
-      // VOLUME ABOVE TRANSPORT (Warm Terracotta & Navy Coral)
+      // VOLUME ABOVE TRANSPORT
       if (spec.volumePlacement == VolumePlacement.ABOVE_TRANSPORT) {
         VolumeRow(
           volume = state.volumeFraction,
@@ -601,7 +648,7 @@ fun FullPlayerScreen(
         )
       }
 
-      // TRANSPORT ROW (distinct per-theme geometry!)
+      // TRANSPORT ROW
       PlayerTransportRow(
         spec = spec,
         liquidGlass = liquidGlass,
@@ -615,10 +662,9 @@ fun FullPlayerScreen(
         onCycleRepeat = onCycleRepeat
       )
 
-      // VOLUME BELOW TRANSPORT OR COMBINED CAPSULE (Dynamic)
+      // VOLUME BELOW TRANSPORT OR COMBINED CAPSULE
       when (spec.volumePlacement) {
         VolumePlacement.COMBINED_CAPSULE -> {
-          // Matches Glass_Dynamic_JPG_2c4517ba.jpg: frosted volume slider capsule + 3 separate circular glass toggles
           Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -649,7 +695,12 @@ fun FullPlayerScreen(
                 modifier = Modifier.weight(1f)
               )
               Spacer(Modifier.width(8.dp))
-              Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = Color.White.copy(0.88f), modifier = Modifier.size(18.dp))
+              Icon(
+                Icons.AutoMirrored.Rounded.VolumeUp,
+                contentDescription = null,
+                tint = Color.White.copy(0.88f),
+                modifier = Modifier.size(18.dp)
+              )
             }
             IconButton(
               onClick = onToggleShuffle,
@@ -679,7 +730,12 @@ fun FullPlayerScreen(
                 )
                 .testTag("player_repeat_button")
             ) {
-              Icon(if (playback.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, contentDescription = stringResource(R.string.cd_repeat), tint = Color.White, modifier = Modifier.size(19.dp))
+              Icon(
+                imageVector = if (playback.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                contentDescription = stringResource(R.string.cd_repeat),
+                tint = Color.White,
+                modifier = Modifier.size(19.dp)
+              )
             }
             IconButton(
               onClick = { onToggleFavorite(song.id) },
@@ -694,7 +750,12 @@ fun FullPlayerScreen(
                 )
                 .testTag("player_favorite_button")
             ) {
-              Icon(if (isFav) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = stringResource(R.string.cd_favorite), tint = Color.White, modifier = Modifier.size(19.dp))
+              Icon(
+                imageVector = if (isFav) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder,
+                contentDescription = stringResource(R.string.cd_favorite),
+                tint = Color.White,
+                modifier = Modifier.size(19.dp)
+              )
             }
           }
         }
@@ -729,14 +790,19 @@ fun FullPlayerScreen(
         onShare = { onShareSong(song) }
       )
 
-      // Theme-specific bottom preview dock strips
       if (spec.showsUpNextStrip) {
         val nextSong = playback.queue.getOrNull(playback.currentIndex + 1)
         Row(
           modifier = Modifier
             .fillMaxWidth()
             .padding(top = 6.dp)
-            .beeSurface(spec = spec, liquidGlass = liquidGlass, shape = RoundedCornerShape(18.dp), solidColor = spec.secondary, lightAlpha = 0.65f)
+            .beeSurface(
+              spec = spec,
+              liquidGlass = liquidGlass,
+              shape = RoundedCornerShape(18.dp),
+              solidColor = spec.secondary,
+              lightAlpha = 0.65f
+            )
             .clickable { onOpenQueue() }
             .padding(horizontal = 14.dp, vertical = 8.dp),
           verticalAlignment = Alignment.CenterVertically
@@ -763,7 +829,13 @@ fun FullPlayerScreen(
           modifier = Modifier
             .fillMaxWidth()
             .padding(top = 6.dp)
-            .beeSurface(spec = spec, liquidGlass = liquidGlass, shape = RoundedCornerShape(18.dp), solidColor = spec.secondary, lightAlpha = 0.65f)
+            .beeSurface(
+              spec = spec,
+              liquidGlass = liquidGlass,
+              shape = RoundedCornerShape(18.dp),
+              solidColor = spec.secondary,
+              lightAlpha = 0.65f
+            )
             .clickable { onOpenLyrics() }
             .padding(horizontal = 14.dp, vertical = 8.dp),
           verticalAlignment = Alignment.CenterVertically
@@ -780,7 +852,13 @@ fun FullPlayerScreen(
         Row(
           modifier = Modifier
             .padding(top = 6.dp)
-            .beeSurface(spec = spec, liquidGlass = liquidGlass, shape = CircleShape, solidColor = spec.secondary, lightAlpha = 0.72f)
+            .beeSurface(
+              spec = spec,
+              liquidGlass = liquidGlass,
+              shape = CircleShape,
+              solidColor = spec.secondary,
+              lightAlpha = 0.72f
+            )
             .clickable { onOpenLyrics() }
             .padding(horizontal = 18.dp, vertical = 7.dp)
             .testTag("player_lyrics_pill"),
@@ -793,7 +871,7 @@ fun FullPlayerScreen(
         }
       }
 
-      // Attached frosted MiniPlayer strip matching all 6 FullPlayer reference screenshots
+      // Attached frosted MiniPlayer strip
       val progress = (playback.positionMs.toFloat() / playback.durationMs.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)
       Spacer(Modifier.height(6.dp))
       Row(
@@ -814,7 +892,11 @@ fun FullPlayerScreen(
       ) {
         AlbumArtwork(
           model = song.albumArtUri,
-          shape = if (spec.id in listOf(AppThemeId.NEON_LIME, AppThemeId.WARM_TERRACOTTA, AppThemeId.TEAL_YELLOW, AppThemeId.NAVY_CORAL)) CircleShape else RoundedCornerShape(10.dp),
+          shape = if (spec.id in listOf(AppThemeId.NEON_LIME, AppThemeId.WARM_TERRACOTTA, AppThemeId.TEAL_YELLOW, AppThemeId.NAVY_CORAL)) {
+            CircleShape
+          } else {
+            RoundedCornerShape(10.dp)
+          },
           modifier = Modifier.size(38.dp)
         )
         Spacer(Modifier.width(10.dp))
@@ -891,7 +973,6 @@ private fun PlayerTransportRow(
   onCycleRepeat: () -> Unit
 ) {
   if (spec.transportStyle == PlayerTransportStyle.SQUIRCLE_THREE) {
-    // Dynamic: frosted glass circular/pill Prev & Next + glowing pearl-white squircle Play/Pause
     Row(
       modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -918,7 +999,12 @@ private fun PlayerTransportRow(
         modifier = Modifier
           .weight(1.10f)
           .height(82.dp)
-          .shadow(if (liquidGlass) 18.dp else 6.dp, RoundedCornerShape(28.dp), ambientColor = Color.White.copy(0.4f), spotColor = Color.White.copy(0.4f))
+          .shadow(
+            if (liquidGlass) 18.dp else 6.dp,
+            RoundedCornerShape(28.dp),
+            ambientColor = Color.White.copy(0.4f),
+            spotColor = Color.White.copy(0.4f)
+          )
           .clip(RoundedCornerShape(28.dp))
           .background(
             Brush.verticalGradient(
@@ -958,7 +1044,6 @@ private fun PlayerTransportRow(
     return
   }
 
-  // 5-control transport for the other 5 themes
   Row(
     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
     horizontalArrangement = Arrangement.SpaceEvenly,
@@ -1000,7 +1085,10 @@ private fun PlayerTransportRow(
         .shadow(if (liquidGlass || spec.transportStyle == PlayerTransportStyle.FIVE_ELEVATED_WHITE) 6.dp else 0.dp, sideShape)
         .then(
           if (spec.transportStyle == PlayerTransportStyle.FIVE_GLOW_HALO) {
-            Modifier.clip(sideShape).background(sideBg).border(if (liquidGlass) 1.dp else 0.dp, Color.White.copy(0.28f), sideShape)
+            Modifier
+              .clip(sideShape)
+              .background(sideBg)
+              .border(if (liquidGlass) 1.dp else 0.dp, Color.White.copy(0.28f), sideShape)
           } else {
             Modifier.beeSurface(spec = spec, liquidGlass = liquidGlass, shape = sideShape, solidColor = sideBg, lightAlpha = 0.72f)
           }
@@ -1012,7 +1100,6 @@ private fun PlayerTransportRow(
       Icon(Icons.Rounded.SkipPrevious, contentDescription = stringResource(R.string.cd_previous), tint = sideFg, modifier = Modifier.size(28.dp))
     }
 
-    // Center Play/Pause with theme-exact shape & Liquid Glass halo
     val playShape = if (spec.id == AppThemeId.TEAL_YELLOW) RoundedCornerShape(22.dp) else CircleShape
     Box(contentAlignment = Alignment.Center) {
       if (spec.transportStyle == PlayerTransportStyle.FIVE_GLOW_HALO) {
@@ -1023,7 +1110,12 @@ private fun PlayerTransportRow(
       Box(
         modifier = Modifier
           .size(70.dp)
-          .shadow(if (liquidGlass) 14.dp else 6.dp, playShape, ambientColor = spec.playButtonBg.copy(0.4f), spotColor = spec.playButtonBg.copy(0.4f))
+          .shadow(
+            if (liquidGlass) 14.dp else 6.dp,
+            playShape,
+            ambientColor = spec.playButtonBg.copy(0.4f),
+            spotColor = spec.playButtonBg.copy(0.4f)
+          )
           .beeGlassAccentPill(accentColor = spec.playButtonBg, liquidGlass = liquidGlass, shape = playShape)
           .clickable { onTogglePlayPause() }
           .testTag("player_play_pause_button"),
@@ -1045,7 +1137,10 @@ private fun PlayerTransportRow(
         .shadow(if (liquidGlass || spec.transportStyle == PlayerTransportStyle.FIVE_ELEVATED_WHITE) 6.dp else 0.dp, sideShape)
         .then(
           if (spec.transportStyle == PlayerTransportStyle.FIVE_GLOW_HALO) {
-            Modifier.clip(sideShape).background(sideBg).border(if (liquidGlass) 1.dp else 0.dp, Color.White.copy(0.28f), sideShape)
+            Modifier
+              .clip(sideShape)
+              .background(sideBg)
+              .border(if (liquidGlass) 1.dp else 0.dp, Color.White.copy(0.28f), sideShape)
           } else {
             Modifier.beeSurface(spec = spec, liquidGlass = liquidGlass, shape = sideShape, solidColor = sideBg, lightAlpha = 0.72f)
           }
@@ -1176,7 +1271,10 @@ private fun PillActionChip(icon: ImageVector, label: String, liquidGlass: Boolea
 @Composable
 private fun FramelessAction(icon: ImageVector, label: String, spec: BeeThemeSpec, onClick: () -> Unit) {
   Column(
-    modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(horizontal = 12.dp, vertical = 8.dp),
+    modifier = Modifier
+      .clip(RoundedCornerShape(12.dp))
+      .clickable { onClick() }
+      .padding(horizontal = 12.dp, vertical = 8.dp),
     horizontalAlignment = Alignment.CenterHorizontally
   ) {
     Icon(icon, contentDescription = label, tint = spec.ink, modifier = Modifier.size(22.dp))
@@ -1202,11 +1300,26 @@ private fun CardAction(
       .padding(vertical = 10.dp),
     horizontalAlignment = Alignment.CenterHorizontally
   ) {
-    Icon(icon, contentDescription = label, tint = if (spec.id == AppThemeId.WARM_TERRACOTTA) spec.primary else spec.ink, modifier = Modifier.size(20.dp))
+    Icon(
+      icon,
+      contentDescription = label,
+      tint = if (spec.id == AppThemeId.WARM_TERRACOTTA) spec.primary else spec.ink,
+      modifier = Modifier.size(20.dp)
+    )
     Spacer(Modifier.height(3.dp))
-    Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold), color = spec.ink, maxLines = 1)
+    Text(
+      label,
+      style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+      color = spec.ink,
+      maxLines = 1
+    )
     if (subLabel != null) {
-      Text(subLabel, style = MaterialTheme.typography.labelSmall, color = if (subLabel == "Off") spec.accent else spec.mutedInk, maxLines = 1)
+      Text(
+        subLabel,
+        style = MaterialTheme.typography.labelSmall,
+        color = if (subLabel == "Off") spec.accent else spec.mutedInk,
+        maxLines = 1
+      )
     }
   }
 }
