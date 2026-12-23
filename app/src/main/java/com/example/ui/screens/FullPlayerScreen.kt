@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.data.model.AppThemeId
 import com.example.data.model.Song
 import com.example.ui.components.liquidGlassBlur
 import com.example.ui.components.WaterDropGlassOverlay
@@ -104,7 +105,8 @@ fun FullPlayerScreen(
   val playback = state.playback
   val song = playback.currentSong
   val isGlass = state.settings.liquidGlassEnabled
-  val accent = state.albumTint ?: spec.accent
+  // Teal Yellow keeps its own palette; other themes may use the album color
+  val accent = if (spec.id == AppThemeId.TEAL_YELLOW) spec.accent else (state.albumTint ?: spec.accent)
 
   val bgBrush = Brush.verticalGradient(
     colors = listOf(
@@ -387,6 +389,17 @@ fun FullPlayerScreen(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
           )
+          if (spec.id == AppThemeId.TEAL_YELLOW && song != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalAlignment = Alignment.CenterVertically
+            ) {
+              TealTagPill(text = song.album.ifBlank { "Single" }, filled = true, accent = accent, ink = spec.ink)
+              TealTagPill(text = formatDuration(song.durationMs), filled = false, accent = accent, ink = spec.ink)
+              TealTagPill(text = "${state.songs.size} songs", filled = false, accent = accent, ink = spec.ink)
+            }
+          }
         }
 
         Spacer(modifier = Modifier.width(8.dp))
@@ -821,3 +834,22 @@ private fun formatDuration(ms: Long): String {
 private const val REPEAT_OFF = 0
 private const val REPEAT_ONE = 1
 private const val REPEAT_ALL = 2
+
+@Composable
+private fun TealTagPill(text: String, filled: Boolean, accent: Color, ink: Color) {
+  Box(
+    modifier = Modifier
+      .clip(RoundedCornerShape(50))
+      .background(if (filled) accent else Color.White.copy(alpha = 0.6f))
+      .padding(horizontal = 12.dp, vertical = 4.dp)
+  ) {
+    Text(
+      text = text,
+      fontSize = 12.sp,
+      fontWeight = FontWeight.SemiBold,
+      color = if (filled) Color.White else ink,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis
+    )
+  }
+}
