@@ -73,7 +73,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.example.data.model.RepeatMode
 import com.example.data.model.Song
 import com.example.ui.theme.LocalBeeThemeSpec
 import com.example.ui.viewmodel.BeeUiState
@@ -500,14 +499,15 @@ fun FullPlayerScreen(
           onClick = onNext
         )
 
-        val repeatIcon = when (playback.repeatMode) {
-          RepeatMode.ONE -> Icons.Rounded.RepeatOne
-          else -> Icons.Rounded.Repeat
-        }
+        val repeatModeValue = playback.repeatMode.toString()
+        val isRepeatOne = repeatModeValue.endsWith("ONE") || repeatModeValue == "1"
+        val isRepeatOff = repeatModeValue.endsWith("OFF") || repeatModeValue == "0"
+        val repeatIcon = if (isRepeatOne) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat
+        val repeatTint = if (!isRepeatOff) accent else onSurfaceColor
         Icon(
           imageVector = repeatIcon,
           contentDescription = "Repeat",
-          tint = if (playback.repeatMode != RepeatMode.OFF) accent else onSurfaceColor,
+          tint = repeatTint,
           modifier = Modifier
             .size(26.dp)
             .clip(CircleShape)
